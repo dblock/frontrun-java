@@ -18,7 +18,7 @@ mvn verify
 npm run lint
 ```
 
-Run `mvn verify` and `npm run lint` before every push, including PR updates.
+Run `mvn verify` and `npm run lint` before every push, including PR updates. `mvn verify` also writes the JaCoCo coverage report to `frontrun-core/target/site/jacoco/jacoco.xml`.
 
 `npm run lint` runs two checks:
 
@@ -33,7 +33,7 @@ Continuous integration has these conventions:
 - Each matrix uses one `matrix.entry` array of explicit inline combinations, without `include` or `exclude`.
 - Test runs on Java 17, 21, and 25, and on Linux, macOS, and Windows.
 - No Danger checks are configured.
-- Coverage reporting to Coveralls is added with the first runtime code.
+- Test reports JaCoCo coverage to Coveralls, with one parallel report per matrix entry.
 
 ## Tests
 

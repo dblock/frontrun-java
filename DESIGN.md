@@ -32,8 +32,9 @@ Test projects need Java 17 or newer. The library compiles with `--release 17`. S
 
 Frontrun records which lines each test runs with its own ASM probes, not JaCoCo. JaCoCo's probes are booleans that stay set, so attributing lines to one test would need a reset after every test, which breaks the user's own JaCoCo report.
 
-- A Java agent rewrites classes to call a static probe at each line. The JUnit extension attaches the agent to its own JVM, so users add no JVM arguments. A Gradle plugin and a Maven extension that set the argument are added only if self-attach proves unusable on supported JDKs.
+- A Java agent rewrites classes to call a static probe at each line. The JUnit extension attaches the agent to its own JVM, so users add no JVM arguments. JDK 21 and later print a four-line warning when an agent loads dynamically, which `-XX:+EnableDynamicAgentLoading` silences, and a future JDK will disallow it by default. A Gradle plugin and a Maven extension that set the argument are added only if self-attach proves unusable on supported JDKs.
 - A hit on a test's own thread goes to that test. A hit with no current test, such as a static initializer or a thread a test started, goes to every running test. Over-attributing only runs a test earlier. Under-attributing could skip a test that should run, so it is never allowed.
+- The agent instruments only classes loaded from folders under the project root, so libraries and the JDK are never touched, and it retransforms the project classes that loaded earlier. Probes are static calls with a class id and a line, which retransformation allows because they add no members.
 - Probes map to source lines through each class's line table, so Kotlin works like Java. Constants are inlined into callers, so a changed constant counts as a line no test ran.
 
 ## Data

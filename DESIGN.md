@@ -49,6 +49,8 @@ Frontrun diffs the baseline commit against the working tree, including uncommitt
 - A changed line that no test ran, a new non-test file, and a file type Frontrun does not recognize mean every test is likely.
 - `pom.xml`, `build.gradle` and `build.gradle.kts`, `settings.gradle*`, `gradle.properties`, version catalogs, `module-info.java`, `src/*/resources/**`, and `META-INF/services/**` always mean a full run.
 - Renames count as a deleted file and a new file.
+- Markdown files and `.github/` are ignored by default, and `frontrun.json` adds more ignored paths and full-run paths. A comment is a `//` line, a `/* */` block, or Javadoc, and Kotlin block comments nest. Text inside strings and text blocks is code.
+- Changes come out as changed lines in the baseline's numbers, the changed or new test files, or a reason for a full run.
 
 ## Order and Selection
 

@@ -67,6 +67,7 @@ final class Instrumenter {
             id = ClassRegistry.idOf(name, sourceFile);
           }
           lines = true;
+          ClassRegistry.addLine(id, line);
           visitLdcInsn(id);
           visitLdcInsn(line);
           visitMethodInsn(Opcodes.INVOKESTATIC, PROBES, "hit", "(II)V", false);

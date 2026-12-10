@@ -52,9 +52,31 @@ Frontrun diffs the baseline commit against the working tree, including uncommitt
 - Markdown files and `.github/` are ignored by default, and `frontrun.json` adds more ignored paths and full-run paths. A comment is a `//` line, a `/* */` block, or Javadoc, and Kotlin block comments nest. Text inside strings and text blocks is code.
 - Changes come out as changed lines in the baseline's numbers, the changed or new test files, or a reason for a full run.
 
+## Mapping Changes to Tests
+
+Each changed line in the baseline's numbers maps to the tests that ran it.
+
+- A line that can run, but no test ran, means every test is likely.
+- A changed line with no code, such as a declaration, an import, or a constant that callers inline, maps to every test that ran any line of its file. When no test ran its file, or the file is not in the map, every test is likely.
+- The map records which lines can run in each class that loaded, so a line that no test ran is told apart from a line with no code. A class that never loaded is not in the map.
+
 ## Order and Selection
 
-Tiers, ties, and `FRONTRUN_ONLY` follow [frontrun-rb](https://github.com/dblock/frontrun-rb). `FRONTRUN_ONLY=likely` or `affected`, or the system property `frontrun.only`, runs only those tests.
+Every test falls in one tier:
+
+1. Covers a changed line and failed recently.
+2. Lives in a new or changed test file.
+3. Covers a changed line.
+4. Failed recently.
+5. Everything else.
+
+A test failed recently when it failed in any of its last N recorded runs, where N is 1 by default and `recent` in `frontrun.json` changes it. Within a tier, shorter tests run first. Tests that tie keep the framework's order, so a project's own order, and a seed it sets, still apply. When there is no usable baseline, a test covers a changed line only if the change forces a full run, so the framework's order and the history decide.
+
+`FRONTRUN_ONLY=likely`, or the system property `frontrun.only`, runs the tests in tiers 1 to 4, and `affected` runs tiers 1 to 3. With no usable baseline, or an unknown value, every test runs, and Frontrun says why on standard error.
+
+## Sessions
+
+A framework adapter talks to one `Session`. `start` reads `frontrun.json` and the data folder, diffs the baseline commit, and installs the agent. `arrange` orders and selects the discovered tests. `begin` and `finish` bracket each test, and `finish(complete)` saves the history, and the map and baseline only when the run was complete, passed, started and ended on the same `HEAD`, and left the working tree clean apart from the data folder. A session never breaks the user's run. Anything it cannot read becomes one warning on standard error, and the framework's order stays. A baseline commit missing from a shallow clone is fetched with `git fetch --depth=1 origin <sha>`.
 
 ## Continuous Integration
 

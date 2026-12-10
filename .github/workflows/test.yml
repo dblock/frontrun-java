@@ -38,3 +38,20 @@ jobs:
           cache: maven
       - name: Run Tests
         run: mvn -B verify
+      - name: Report Coverage
+        uses: coverallsapp/github-action@v2.3.8
+        with:
+          file: frontrun-core/target/site/jacoco/jacoco.xml
+          format: jacoco
+          flag-name: java-${{ matrix.entry.java }}-${{ matrix.entry.os }}
+          parallel: true
+  coverage:
+    name: Finish Coverage
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Finish Coveralls Report
+        uses: coverallsapp/github-action@v2.3.8
+        with:
+          parallel-finished: true

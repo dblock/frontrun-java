@@ -1,0 +1,51 @@
+# Contributing
+
+Read [Design](DESIGN.md) and [Automated Contributor Instructions](AGENTS.md) before changing code.
+
+## Setup and Validation
+
+Requirements:
+
+- JDK 25 or newer to build. The library targets Java 17.
+- Maven 3.9 or newer.
+- Node.js from `.nvmrc`, for documentation lint.
+
+Verify and prefer current stable releases when selecting or updating dependencies, tools, and GitHub Actions. Keep the supported runtime floor, Java 17, separate from development tool requirements.
+
+```sh
+npm ci
+mvn verify
+npm run lint
+```
+
+Run `mvn verify` and `npm run lint` before every push, including PR updates.
+
+`npm run lint` runs two checks:
+
+- `npm run lint:code` checks Java formatting with Spotless and google-java-format. Run `mvn spotless:apply` to fix it.
+- `npm run lint:markdown` checks Markdown structure, links, title-case headings, single-line paragraphs, and US English spelling with software terms and the reviewed `.spellcheck.txt`. Fix typos rather than adding them to the vocabulary.
+
+Keep Markdown paragraphs on one source line. Use title case for Markdown headings and for YAML workflow, job, and step display names, preserving proper names, acronyms, identifiers, and expressions. YAML display names are a convention without a checker.
+
+Continuous integration has these conventions:
+
+- Test, Lint, and Package are separate GitHub Actions workflows with least-privilege permissions, Maven and npm caching, and a concurrency group that cancels superseded pull request runs.
+- Each matrix uses one `matrix.entry` array of explicit inline combinations, without `include` or `exclude`.
+- Test runs on Java 17, 21, and 25, and on Linux, macOS, and Windows.
+- No Danger checks are configured.
+- Coverage reporting to Coveralls is added with the first runtime code.
+
+## Tests
+
+Tests live in `src/test/java` of each module. Add focused behavioral tests for new or fixed behavior, including errors and edge cases. Prefer real Maven and Gradle subprocess and installed-artifact fixtures over mocks. Aim for coverage close to 100% of runtime code, inspect line and branch coverage, and report gaps rather than adding trivial assertions. Use `example.com` addresses in fixtures.
+
+## Pull Requests
+
+- Start changes on a topic branch named `<username>/<topic>`, and work in a sibling worktree only for work that runs in parallel with other work.
+- Split multiple changes into small stacked PRs. Each PR targets the branch below it, contains only its own layer, and has one coherent commit. Register stacks with `gh stack link`.
+- Merge only with a rebase merge, and only when asked to.
+- Amend task-owned branches and push with `--force-with-lease=refs/heads/<branch>:<sha>`, never plain `--force`. Never force-push `master`.
+- After a merge, fetch with pruning, switch off the merged branch, and delete it and its clean worktree.
+- Update documentation and the [Changelog](CHANGELOG.md) for features, improvements, and fixes. Entries look like `- [#123](https://github.com/dblock/frontrun-java/pull/123): Description - [@author](https://github.com/author).`
+- Disclose in AI-authored PR descriptions and comments that the author is an AI acting on behalf of `@dblock`, and add a `Co-Authored-By` trailer to AI-assisted commits.
+- See [Releasing](RELEASING.md) for releases, which need explicit authorization.

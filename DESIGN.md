@@ -1,0 +1,58 @@
+# Design
+
+Frontrun will order and select tests inside a project's own JUnit Jupiter, JUnit 4, or TestNG run, so the tests most likely to fail run first. It is not a test runner, a remote service, or a test sharding tool. It ports the design of [frontrun-rb](https://github.com/dblock/frontrun-rb), [frontrun-js](https://github.com/dblock/frontrun-js), and [frontrun-dotnet](https://github.com/dblock/frontrun-dotnet). This document records the agreed design. Nothing below is implemented yet.
+
+## Goals
+
+- Run the tests most likely to fail first: tests that cover changed lines, tests in changed test files, and tests that failed recently.
+- Optionally run only those tests with `FRONTRUN_ONLY`, and run every test when a change cannot be connected to tests.
+- Record what the next run needs during normal Maven and Gradle test runs, with no separate step to build a coverage map.
+
+## Non-goals
+
+- Merging data from parallel or sharded runs, and remote data stores.
+- Running tests, splitting them across machines, or replacing the test runner.
+- Test JVMs older than Java 17.
+- Comment detection for Scala and Groovy. A change to those files means a full run.
+
+## Alternatives
+
+No open source Java tool was found that orders tests inside the runner by changed lines. [Ekstazi](https://github.com/gliga/ekstazi) is an academic class-level selector. Develocity Predictive Test Selection and Launchable are commercial and closed. Frontrun records per-test line coverage during normal runs, keeps the project's parallelism, and orders the whole suite, so a run with no filter still fails fast.
+
+## Packages
+
+Adding one test dependency is the whole setup. Each adapter registers itself through `META-INF/services`.
+
+- `org.dblock:frontrun-core` holds the framework-neutral runtime, the probe agent, the changed-line mapping, and the ordering.
+- `org.dblock:frontrun-junit-jupiter`, `org.dblock:frontrun-junit4`, and `org.dblock:frontrun-testng` each depend on the core and on their framework.
+
+Test projects need Java 17 or newer. The library compiles with `--release 17`. Supported framework version ranges are fixed when each adapter is implemented, from the APIs it uses.
+
+## Recording
+
+Frontrun records which lines each test runs with its own ASM probes, not JaCoCo. JaCoCo's probes are booleans that stay set, so attributing lines to one test would need a reset after every test, which breaks the user's own JaCoCo report.
+
+- A Java agent rewrites classes to call a static probe at each line. The JUnit extension attaches the agent to its own JVM, so users add no JVM arguments. A Gradle plugin and a Maven extension that set the argument are added only if self-attach proves unusable on supported JDKs.
+- A hit on a test's own thread goes to that test. A hit with no current test, such as a static initializer or a thread a test started, goes to every running test. Over-attributing only runs a test earlier. Under-attributing could skip a test that should run, so it is never allowed.
+- Probes map to source lines through each class's line table, so Kotlin works like Java. Constants are inlined into callers, so a changed constant counts as a line no test ran.
+
+## Data
+
+Data lives in `frontrun.dir`, or `FRONTRUN_DIR`, which defaults to `build/frontrun/` for Gradle projects and `target/frontrun/` for Maven projects. It holds `baseline.json`, `coverage.json.gz`, and `history.json`, as in the other ports. A full passing run on a clean working tree writes the coverage map and baseline. A filtered run, a failing run, or a run with uncommitted changes never replaces them. `frontrun.json` in the project root lists paths to ignore and paths that always mean a full run.
+
+## Changes
+
+Frontrun diffs the baseline commit against the working tree, including uncommitted and untracked files, and maps changed lines in the baseline's line numbers.
+
+- Hunks of only blank lines and comments are ignored, for Java and Kotlin.
+- A changed line that no test ran, a new non-test file, and a file type Frontrun does not recognize mean every test is likely.
+- `pom.xml`, `build.gradle` and `build.gradle.kts`, `settings.gradle*`, `gradle.properties`, version catalogs, `module-info.java`, `src/*/resources/**`, and `META-INF/services/**` always mean a full run.
+- Renames count as a deleted file and a new file.
+
+## Order and Selection
+
+Tiers, ties, and `FRONTRUN_ONLY` follow [frontrun-rb](https://github.com/dblock/frontrun-rb). `FRONTRUN_ONLY=likely` or `affected`, or the system property `frontrun.only`, runs only those tests.
+
+## Continuous Integration
+
+Teams cache the data directory with the GitHub Actions cache, keyed by branch with a fallback to the default branch's last passing build.

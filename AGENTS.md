@@ -1,0 +1,22 @@
+# Working on Frontrun for Java
+
+Read [Contributing](CONTRIBUTING.md) for setup, commands, tests, and PR rules, and [Design](DESIGN.md) for the design. Frontrun will order and select tests inside a project's own JUnit Jupiter, JUnit 4, or TestNG run. It is not a test runner, a remote service, or a test sharding tool.
+
+## Rules to Keep
+
+- The library is a Maven multi-module build. Modules live in `frontrun-*` directories, each with `src/main/java` and `src/test/java`. The parent `pom.xml` holds plugin versions and metadata.
+- Compile with `--release 17` and support test JVMs on Java 17 and newer. Build and run CI on the latest LTS, and test the oldest supported one.
+- The core module knows no test framework. Adapter modules depend on the core, never the other way around.
+- Record only full runs of a clean working tree, and save coverage only when every test passed and `HEAD` did not move.
+- Coverage may include more lines than a test ran, never fewer, so that a change never skips a test that runs it. When a change cannot be connected to tests, `FRONTRUN_ONLY` runs every test.
+- Keep the project's own parallelism. Do not force tests to run one at a time to attribute coverage.
+- Never break the user's run: configuration and data errors warn once on standard error and keep the framework's order.
+- Write messages as full sentences that end with a period.
+- Test behavior with real Maven and Gradle runs in subprocesses, not mocks alone. Aim for close to full line and branch coverage, and report gaps with reasons.
+- Validate with `mvn verify` and `npm run lint` before every push.
+
+## Safety
+
+- Do not drop runtimes, operating systems, coverage, or package checks from CI to save time.
+- Do not merge, publish, create release tags, or change repository protections without authorization. See [Releasing](RELEASING.md).
+- Never force-push `master`. Preserve unrelated changes, and never discard work to clean up.

@@ -1,0 +1,17 @@
+*.class
+*.log
+*.jar
+.env
+.env.*
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.gradle/
+build/
+target/
+coverage/
+node_modules/
+dependency-reduced-pom.xml

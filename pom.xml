@@ -110,6 +110,20 @@
             <googleJavaFormat/>
             <removeUnusedImports/>
           </java>
+          <markdown>
+            <includes>
+              <include>**/*.md</include>
+            </includes>
+            <excludes>
+              <exclude>**/node_modules/**</exclude>
+              <exclude>**/target/**</exclude>
+            </excludes>
+            <flexmark>
+              <formatterOptions>
+                <maxTrailingBlankLines>0</maxTrailingBlankLines>
+              </formatterOptions>
+            </flexmark>
+          </markdown>
         </configuration>
       </plugin>
     </plugins>

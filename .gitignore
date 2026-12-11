@@ -13,5 +13,4 @@
 build/
 target/
 coverage/
-node_modules/
 dependency-reduced-pom.xml

@@ -35,10 +35,13 @@ public class CheckDocs {
     List<String> documents =
         new ArrayList<>(
             List.of("README.md", "DESIGN.md", "CONTRIBUTING.md", "AGENTS.md", "RELEASING.md"));
-    try (Stream<Path> pages = Files.list(Path.of("docs"))) {
-      pages.map(Path::toString).filter(page -> page.endsWith(".md")).sorted().forEach(documents::add);
-    } catch (java.io.IOException e) {
-      throw new java.io.UncheckedIOException(e);
+    documents.add("demos/README.md");
+    for (String directory : List.of("docs", "demos/jupiter", "demos/testng", "demos/junit4")) {
+      try (Stream<Path> pages = Files.list(Path.of(directory))) {
+        pages.map(Path::toString).filter(page -> page.endsWith(".md")).sorted().forEach(documents::add);
+      } catch (java.io.IOException e) {
+        throw new java.io.UncheckedIOException(e);
+      }
     }
     return documents;
   }

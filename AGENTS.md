@@ -16,6 +16,7 @@ Read [Contributing](CONTRIBUTING.md) for setup, commands, tests, and PR rules, a
 - Adapters register through `META-INF/services` and call only the core's public `Session`. A test is named `Class#method(parameterTypes)` the same way in the orderers, the filter, and the listener.
 - Keep documented examples and settings true: `java scripts/CheckDocs.java`, part of `java scripts/Lint.java`, fails when a document names a script, module, version, or setting that does not exist. Add a setting to the source before documenting it.
 - User documentation lives in `README.md`, which stays to installation and a first use, and in one page per topic in `docs/`: configuration, frameworks, continuous integration, and limitations. Link a new page from the README's Documentation section, and keep DESIGN to design and rationale.
+- Keep `demos/` working: `java scripts/CheckDemos.java` runs each demo's README steps against the packed artifacts, and fails when the output or a Frontrun message in a README is not what the demo prints. Re-record a demo with VHS from a clean, committed tree when its output changes, and shrink new recordings once with `java scripts/ShrinkDemos.java`.
 - Validate with `mvn verify` and `java scripts/Lint.java` before every push, and with `java scripts/CheckPackage.java` when packaging or an adapter changes.
 
 ## Safety

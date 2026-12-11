@@ -35,5 +35,8 @@ jobs:
           cache: maven
       - name: Check Packages
         run: java scripts/CheckPackage.java ${{ matrix.entry.junit }} ${{ matrix.entry.testng }}
+      - name: Check the Demos
+        if: ${{ matrix.entry.junit == '6.1.3' }}
+        run: java scripts/CheckDemos.java
       - name: Check the Release Script
         run: java scripts/Release.java check

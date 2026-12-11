@@ -3,6 +3,8 @@ package org.dblock.frontrun;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Puts each test in a tier, orders tests by tier, and selects the likely ones.
@@ -21,6 +23,7 @@ final class Plan {
   private final Impact impact;
   private final History history;
   private final int recent;
+  private final Map<TestRef, Integer> tiers = new ConcurrentHashMap<>();
 
   Plan(Impact impact, History history, int recent) {
     this.impact = impact;
@@ -28,7 +31,12 @@ final class Plan {
     this.recent = recent;
   }
 
+  /** Returns the tier of a test, worked out once because a plan does not change. */
   int tier(TestRef test) {
+    return tiers.computeIfAbsent(test, this::work);
+  }
+
+  private int work(TestRef test) {
     boolean covers =
         impact != null
             && (impact.full()

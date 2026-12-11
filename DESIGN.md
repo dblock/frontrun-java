@@ -114,6 +114,17 @@ There is no `frontrun-junit4` module. JUnit 4 has no service loader for listener
 
 The benchmarks time each phase on its own: `Changes.analyze` against a real Git repository, mapping changes to tests and ordering them, reading and writing the coverage map, rewriting a class to call probes, and one probe call. `SessionBenchmark` times a whole run through the public session, with and without recording, where the tests do no work, so it is what Frontrun adds to a run.
 
+## Performance
+
+The benchmarks showed where a run spends time, and each change below answers a measured hot spot.
+
+- Git. A run starts several `git` processes, and the process start is most of the cost on small projects. `Changes.analyze` runs its three commands, and the `git show` of each changed file, at once on a pool of eight threads, and `Session.start` reads the repository root and `HEAD` with one command. A single `git cat-file --batch` process for the old file contents would cost less in total, but it needs its own parser, and the commands that run at once already take about as long as the slowest one.
+- The coverage map. Gson writes many small pieces, and compressing each one was two thirds of the time to save the map. Gathering them in a 64 KiB buffer made saving about 30% faster with the same file. The fastest gzip level made saving four times faster but the file 57% larger, which is a poor trade for a save that happens only after a complete passing run, so it was rejected.
+- Recording. A test's lines are sorted once when it ends, so the lines of a class are together and the source path of a class is looked up once, not once for every line.
+- Ordering. A tier is worked out once per test, because a plan does not change. Sorting compared tiers over and over before. The first request for a tier costs a little more, which shows when the tests are selected without ever being ordered.
+
+Parsing the coverage map is left alone, at about 4 ms per 1,000 tests. The remaining time is mostly the processes that Git needs.
+
 ## Continuous Integration
 
 Teams cache the data directory with the GitHub Actions cache, keyed by branch with a fallback to the default branch's last passing build.

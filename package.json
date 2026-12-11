@@ -4,9 +4,10 @@
   "type": "module",
   "description": "Documentation and lint tooling for frontrun-java. Not a published package.",
   "scripts": {
-    "lint": "npm run lint:code && npm run lint:markdown",
+    "lint": "npm run lint:code && npm run lint:markdown && npm run lint:docs",
     "lint:code": "mvn -B -q spotless:check",
-    "lint:markdown": "eslint --config eslint.config-markdown.js \"**/*.md\""
+    "lint:markdown": "eslint --config eslint.config-markdown.js \"**/*.md\"",
+    "lint:docs": "java scripts/CheckDocs.java"
   },
   "devDependencies": {
     "@cspell/dict-en_us": "^4.4.43",

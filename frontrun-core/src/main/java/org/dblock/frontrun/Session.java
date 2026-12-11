@@ -267,6 +267,11 @@ public final class Session {
     };
   }
 
+  /** Returns the tier of a test, from 1 for the tests most likely to fail to 5 for the rest. */
+  public int tier(TestRef test) {
+    return enabled ? plan.tier(test) : 5;
+  }
+
   /** Returns where a test sorts: lower runs earlier. Tests that tie keep the framework's order. */
   public long rank(TestRef test) {
     if (!enabled) {

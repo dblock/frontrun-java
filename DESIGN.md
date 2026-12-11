@@ -89,6 +89,15 @@ A framework adapter talks to one `Session`. `start` reads `frontrun.json` and th
 
 A run is complete when `FRONTRUN_ONLY` is not set and the `test` system property, which the Surefire `-Dtest` option sets, is not. The Gradle `--tests` option cannot be seen, so such a run saves a smaller map. A test the map has no data for counts as affected, so a smaller map never causes a test to be skipped.
 
+## TestNG
+
+`frontrun-testng` registers `FrontrunListener` and `FrontrunTransformer` in `META-INF/services/org.testng.ITestNGListener`, which TestNG loads by itself, so adding the dependency is the whole setup. It is compiled against TestNG 7.5.1 and tested on that and on the latest release.
+
+- `FrontrunTransformer` gives a test of tier 1 to 4 a negative priority, which is the only way to move a test ahead of tests of other classes, because TestNG groups the methods an interceptor returns by class. A test that has a priority of its own keeps it.
+- `FrontrunListener` is the method interceptor, and it sets `preserve-order` to false so that the classes of a `<test>` can run in rank order. It leaves out the tests `FRONTRUN_ONLY` does not select, and it sorts the rest by priority and then rank.
+- The same listener records each test. A test is named `Class#method(parameterTypes)`, so the invocations of a data provider merge into one. Code that runs around a class, such as `@BeforeClass`, counts toward every test of the class that ran.
+- A run is complete when `FRONTRUN_ONLY` is not set, the `test` system property is not set, and no `<test>` includes or excludes groups. A failing configuration method keeps the map from being saved.
+
 ## Continuous Integration
 
 Teams cache the data directory with the GitHub Actions cache, keyed by branch with a fallback to the default branch's last passing build.

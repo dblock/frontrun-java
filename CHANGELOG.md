@@ -6,4 +6,5 @@
 - [#4](https://github.com/dblock/frontrun-java/pull/4): Add change detection against the baseline commit - [@dblock](https://github.com/dblock).
 - [#5](https://github.com/dblock/frontrun-java/pull/5): Add the data store, the ordering of tests, and `FRONTRUN_ONLY` selection - [@dblock](https://github.com/dblock).
 - [#6](https://github.com/dblock/frontrun-java/pull/6): Add the JUnit Jupiter adapter - [@dblock](https://github.com/dblock).
+- [#7](https://github.com/dblock/frontrun-java/pull/7): Add the TestNG adapter - [@dblock](https://github.com/dblock).
 - Your contribution here.

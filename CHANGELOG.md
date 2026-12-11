@@ -19,4 +19,5 @@
 - [#20](https://github.com/dblock/frontrun-java/pull/20): Fix classes with loops and branches that the JVM rejected after instrumentation - [@dblock](https://github.com/dblock).
 - [#21](https://github.com/dblock/frontrun-java/pull/21): Fix JUnit 4 projects that run on the Vintage engine without Jupiter - [@dblock](https://github.com/dblock).
 - [#22](https://github.com/dblock/frontrun-java/pull/22): Add recorded demos for JUnit Jupiter, TestNG, and JUnit 4 - [@dblock](https://github.com/dblock).
+- [#23](https://github.com/dblock/frontrun-java/pull/23): Add instructions to install Frontrun with a coding agent - [@dblock](https://github.com/dblock).
 - Your contribution here.

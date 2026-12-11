@@ -63,7 +63,7 @@ java scripts/Benchmark.java quick
 java scripts/Benchmark.java full Plan
 ```
 
-`quick` runs projects of 100 and 1,000 tests once in about a minute, and the Test workflow runs it in a `Benchmarks` job that posts its table to the job summary without asserting thresholds, because runners vary. `full` adds 5,000 tests, more iterations, and two forks. An optional regular expression picks benchmarks by name. Compare a change with its base by running the same command on both, on an idle machine, several times in alternation, and report medians.
+`quick` runs projects of 100 and 1,000 tests once in about a minute, and the Benchmarks workflow runs it, only when someone starts it by hand from the Actions tab, and posts its table to the job summary without asserting thresholds, because runners vary. It does not run on pull requests or pushes, so a download failure from Maven Central cannot fail them. `full` adds 5,000 tests, more iterations, and two forks. An optional regular expression picks benchmarks by name. Compare a change with its base by running the same command on both, on an idle machine, several times in alternation, and report medians.
 
 ## Pull Requests
 

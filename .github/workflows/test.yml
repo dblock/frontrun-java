@@ -60,19 +60,3 @@ jobs:
         uses: coverallsapp/github-action@v2.3.8
         with:
           parallel-finished: true
-  benchmarks:
-    name: Benchmarks
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check Out Source
-        uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - name: Set Up Java
-        uses: actions/setup-java@v6.3.0
-        with:
-          distribution: temurin
-          java-version: '25'
-          cache: maven
-      - name: Run the Quick Benchmarks
-        run: java scripts/Benchmark.java quick

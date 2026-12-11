@@ -36,7 +36,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: maven
+      - name: Cache Maven Dependencies
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-package-junit${{ matrix.entry.junit }}-testng${{ matrix.entry.testng }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-package-junit${{ matrix.entry.junit }}-testng${{ matrix.entry.testng }}-
       - name: Check Packages
         run: java scripts/CheckPackage.java ${{ matrix.entry.junit }} ${{ matrix.entry.testng }}
       - name: Check the Demos

@@ -29,6 +29,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: maven
+      - name: Cache Maven Dependencies
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-lint-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-lint-
       - name: Run Lint
         run: java scripts/Lint.java

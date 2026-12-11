@@ -21,4 +21,5 @@
 - [#22](https://github.com/dblock/frontrun-java/pull/22): Add recorded demos for JUnit Jupiter, TestNG, and JUnit 4 - [@dblock](https://github.com/dblock).
 - [#23](https://github.com/dblock/frontrun-java/pull/23): Add instructions to install Frontrun with a coding agent - [@dblock](https://github.com/dblock).
 - [#25](https://github.com/dblock/frontrun-java/pull/25): Download from a Maven Central mirror in CI instead of retrying rate limited downloads - [@dblock](https://github.com/dblock).
+- [#26](https://github.com/dblock/frontrun-java/pull/26): Cache Maven dependencies per CI job instead of sharing one cache - [@dblock](https://github.com/dblock).
 - Your contribution here.

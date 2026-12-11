@@ -30,8 +30,9 @@ Keep Markdown paragraphs on one source line. Use title case for Markdown heading
 
 Continuous integration has these conventions:
 
-- Test, Lint, and Package are separate GitHub Actions workflows with least-privilege permissions, Maven caching, and a concurrency group that cancels superseded pull request runs.
+- Test, Lint, and Package are separate GitHub Actions workflows with least-privilege permissions, and a concurrency group that cancels superseded pull request runs.
 - `.github/maven-settings.xml` makes the CI workflows download from Google's mirror of Maven Central, because Maven Central answers 429 Too Many Requests to busy GitHub runners and a build that has to download its plugins fails. The workflows pass it to Maven through the `MAVEN_ARGS` environment variable, which also reaches the Maven projects that `scripts/CheckPackage.java` and `scripts/CheckDemos.java` build, so local builds use Maven Central as usual. The release workflow does not use it. The Package workflow sets `CHECK_PACKAGE_GRADLE_INIT` to `.github/gradle-mirror.init.gradle`, which `scripts/CheckPackage.java` passes to the Gradle consumer it builds as an init script that replaces Maven Central with the same mirror.
+- Each Test, Lint, and Package job caches `~/.m2/repository` with `actions/cache` under its own key, built from the job and its matrix entry and the hash of the poms. `setup-java`'s `cache: maven` is not used there, because it keeps one cache for every job on an operating system, and the first job to save it, even one that downloads little, decides what every other job finds in it.
 - Each matrix uses one `matrix.entry` array of explicit inline combinations, without `include` or `exclude`.
 - Test runs on Java 17, 21, and 25, on Linux, macOS, and Windows, and on the oldest and the latest JUnit with `-Djunit.version`, and on the oldest and the latest TestNG with `-Dtestng.version`.
 - Package publishes the artifacts to a temporary feed, then builds Maven and Gradle projects against exactly those files. The oldest and the latest JUnit and TestNG are separate matrix entries, so they run at once.

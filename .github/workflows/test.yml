@@ -40,7 +40,12 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.entry.java }}
-          cache: maven
+      - name: Cache Maven Dependencies
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-test-${{ matrix.entry.os }}-java${{ matrix.entry.java }}-junit${{ matrix.entry.junit }}-testng${{ matrix.entry.testng }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-test-${{ matrix.entry.os }}-java${{ matrix.entry.java }}-junit${{ matrix.entry.junit }}-testng${{ matrix.entry.testng }}-
       - name: Run Tests
         run: mvn -B verify ${{ matrix.entry.junit && format('-Djunit.version={0}', matrix.entry.junit) || '' }} ${{ matrix.entry.testng && format('-Dtestng.version={0}', matrix.entry.testng) || '' }}
       - name: Report Coverage

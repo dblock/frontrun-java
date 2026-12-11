@@ -3,7 +3,7 @@
 Follow these steps in the project that should use Frontrun.
 
 1. Check the requirements: Java 17 or newer, Git, Maven or Gradle, and JUnit Jupiter 5.8.2 or newer, TestNG 7.5.1 or newer, or JUnit 4 tests run on the JUnit Platform with `junit-vintage-engine`. Stop and tell the user if one is missing.
-2. Find the latest release of the adapter on Maven Central and add it as a test dependency, in the build file the project already uses. The adapter is `org.dblock:frontrun-junit-jupiter` for JUnit Jupiter and JUnit 4, and `org.dblock:frontrun-testng` for TestNG. Do not change other dependencies or plugin versions.
+2. Find the latest release of the adapter on Maven Central and add it as a test dependency, in the build file the project already uses. The adapter is `org.dblock.frontrun:frontrun-junit-jupiter` for JUnit Jupiter and JUnit 4, and `org.dblock.frontrun:frontrun-testng` for TestNG. Do not change other dependencies or plugin versions.
 3. Make sure Git ignores the data folder, `target/frontrun` with Maven or `build/frontrun` with Gradle.
 4. Commit the change, then run the full test suite once with `FRONTRUN_ONLY` unset. When every test passes, the data folder holds `baseline.json`, `coverage.json.gz`, and `history.json`. If it does not, tell the user what the run printed, and stop.
 5. Add the section below to `AGENTS.md`, or to `CLAUDE.md` if that is the file the project uses, and commit it.

@@ -20,7 +20,7 @@ Frontrun needs Java 17 or newer, Git, Maven or Gradle, and JUnit Jupiter 5.8.2 o
 
 ```xml
 <dependency>
-  <groupId>org.dblock</groupId>
+  <groupId>org.dblock.frontrun</groupId>
   <artifactId>frontrun-junit-jupiter</artifactId>
   <version>0.1.0</version>
   <scope>test</scope>
@@ -28,10 +28,10 @@ Frontrun needs Java 17 or newer, Git, Maven or Gradle, and JUnit Jupiter 5.8.2 o
 ```
 
 ```groovy
-testImplementation 'org.dblock:frontrun-junit-jupiter:0.1.0'
+testImplementation 'org.dblock.frontrun:frontrun-junit-jupiter:0.1.0'
 ```
 
-For TestNG, use `org.dblock:frontrun-testng` in the same way. JUnit 4 tests work through the JUnit Vintage engine, see [Frameworks](docs/frameworks.md).
+For TestNG, use `org.dblock.frontrun:frontrun-testng` in the same way. JUnit 4 tests work through the JUnit Vintage engine, see [Frameworks](docs/frameworks.md).
 
 ## Usage
 

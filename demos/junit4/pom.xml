@@ -43,7 +43,7 @@
       <scope>test</scope>
     </dependency>
     <dependency>
-      <groupId>org.dblock</groupId>
+      <groupId>org.dblock.frontrun</groupId>
       <artifactId>frontrun-junit-jupiter</artifactId>
       <version>${frontrun.version}</version>
       <scope>test</scope>

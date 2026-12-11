@@ -6,7 +6,7 @@ Run the Java tests most likely to fail first, based on the code you changed and 
 
 ## Installation
 
-Nothing is published yet. Frontrun supports test projects on Java 17 and newer, with Maven or Gradle, Git, and JUnit Jupiter 5.8 or newer, including JUnit 6. JUnit 4 and TestNG are planned. Add the adapter as a test dependency.
+Nothing is published yet. Frontrun supports test projects on Java 17 and newer, with Maven or Gradle, Git, and JUnit Jupiter 5.8 or newer (including JUnit 6) or TestNG 7.5.1 or newer. JUnit 4 is planned. Add the adapter for your framework as a test dependency.
 
 ```xml
 <dependency>
@@ -20,6 +20,8 @@ Nothing is published yet. Frontrun supports test projects on Java 17 and newer, 
 ```groovy
 testImplementation 'org.dblock:frontrun-junit-jupiter:0.1.0'
 ```
+
+For TestNG, use `org.dblock:frontrun-testng` in the same way.
 
 ## Usage
 

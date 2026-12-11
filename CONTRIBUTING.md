@@ -32,14 +32,14 @@ Continuous integration has these conventions:
 
 - Test, Lint, and Package are separate GitHub Actions workflows with least-privilege permissions, Maven and npm caching, and a concurrency group that cancels superseded pull request runs.
 - Each matrix uses one `matrix.entry` array of explicit inline combinations, without `include` or `exclude`.
-- Test runs on Java 17, 21, and 25, on Linux, macOS, and Windows, and on the oldest and the latest JUnit with `-Djunit.version`.
-- Package publishes the artifacts to a temporary feed, then builds Maven and Gradle projects against exactly those files, on the oldest and the latest JUnit.
+- Test runs on Java 17, 21, and 25, on Linux, macOS, and Windows, and on the oldest and the latest JUnit with `-Djunit.version`, and on the oldest and the latest TestNG with `-Dtestng.version`.
+- Package publishes the artifacts to a temporary feed, then builds Maven and Gradle projects against exactly those files, on the oldest and the latest JUnit and TestNG.
 - No Danger checks are configured.
 - Test reports JaCoCo coverage to Coveralls, with one parallel report per matrix entry.
 
 ## Tests
 
-Tests live in `src/test/java` of each module. The adapter's tests drive a real JUnit Launcher with the Frontrun listeners. `scripts/CheckPackage.java` is the check with real Maven and Gradle projects. Add focused behavioral tests for new or fixed behavior, including errors and edge cases. Prefer real Maven and Gradle subprocess and installed-artifact fixtures over mocks. Aim for coverage close to 100% of runtime code, inspect line and branch coverage, and report gaps rather than adding trivial assertions. Use `example.com` addresses in fixtures.
+Tests live in `src/test/java` of each module. The JUnit adapter's tests drive a real JUnit Launcher, and the TestNG adapter's tests drive a real `TestNG` run, both with the listeners loaded as a user's project loads them. `scripts/CheckPackage.java` is the check with real Maven and Gradle projects. Add focused behavioral tests for new or fixed behavior, including errors and edge cases. Prefer real Maven and Gradle subprocess and installed-artifact fixtures over mocks. Aim for coverage close to 100% of runtime code, inspect line and branch coverage, and report gaps rather than adding trivial assertions. Use `example.com` addresses in fixtures.
 
 ## Pull Requests
 

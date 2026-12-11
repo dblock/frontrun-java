@@ -20,6 +20,7 @@ import java.util.zip.ZipFile;
  */
 public class CheckPackage {
   private static final String JUNIT = System.getProperty("junit", "6.1.3");
+  private static final String TESTNG = System.getProperty("testng", "7.12.0");
   private static final String VERSION = "0.1.0-SNAPSHOT";
 
   private static final String SHOP =
@@ -37,58 +38,75 @@ public class CheckPackage {
       }
       """;
 
-  private static final String PRICE_TEST =
+  private static final String PRICE_BODY =
       """
-      package shop;
-
-      import static org.junit.jupiter.api.Assertions.assertEquals;
-
-      import org.junit.jupiter.api.Test;
-
-      class PriceTest {
         @Test
-        void pricesOne() {
+        @@void pricesOne() {
+          print();
           assertEquals(10, new Shop().price(1));
         }
 
         @Test
-        void pricesTwo() {
+        @@void pricesTwo() {
+          print();
           assertEquals(20, new Shop().price(2));
         }
-      }
       """;
 
-  private static final String DISCOUNT_TEST =
+  private static final String DISCOUNT_BODY =
       """
-      package shop;
-
-      import static org.junit.jupiter.api.Assertions.assertEquals;
-
-      import org.junit.jupiter.api.Test;
-
-      class DiscountTest {
         @Test
-        void discountsLargeTotals() {
+        @@void discountsLargeTotals() {
+          print();
           assertEquals(190, new Shop().discount(200));
         }
 
         @Test
-        void keepsSmallTotals() {
+        @@void keepsSmallTotals() {
+          print();
           assertEquals(50, new Shop().discount(50));
         }
-      }
       """;
+
+  /** Builds a test class that prints its name when a test starts, for the TestNG checks. */
+  private static String testSource(String name, String body, boolean testng) {
+    String imports =
+        testng
+            ? "import static org.testng.Assert.assertEquals;\n\nimport org.testng.annotations.Test;\n"
+            : "import static org.junit.jupiter.api.Assertions.assertEquals;\n\nimport org.junit.jupiter.api.Test;\n";
+    String visibility = testng ? "public " : "";
+    String print = "private static void print() { System.out.println(\"RAN " + name + "\"); }\n";
+    return "package shop;\n\n"
+        + imports
+        + "\n"
+        + visibility
+        + "class "
+        + name
+        + " {\n"
+        + "  "
+        + print.replace("private static void", "static void")
+        + body.replace("@@", visibility.isEmpty() ? "" : "public ").replace("print", "print")
+        + "}\n";
+  }
 
   public static void main(String[] arguments) throws Exception {
     String junit = arguments.length > 0 ? arguments[0] : JUNIT;
+    String testng = arguments.length > 1 ? arguments[1] : TESTNG;
     Path temporary = Files.createTempDirectory("frontrun-package");
     try {
       Path feed = temporary.resolve("feed");
       run(Path.of("."), Map.of(), "mvn", "-B", "-q", "deploy", "-DskipTests", "-DaltDeploymentRepository=local::file:" + feed);
       checkJars(feed);
-      checkMaven(temporary.resolve("maven"), temporary.resolve("m2"), feed, junit);
-      checkGradle(temporary.resolve("gradle"), temporary.resolve("gradle-home"), feed, junit);
-      System.out.println("The packages work in Maven and Gradle projects on JUnit " + junit + ".");
+      checkMaven(temporary.resolve("maven"), temporary.resolve("m2"), feed, junit, null);
+      checkGradle(temporary.resolve("gradle"), temporary.resolve("gradle-home"), feed, junit, null);
+      checkMaven(temporary.resolve("maven-testng"), temporary.resolve("m2"), feed, junit, testng);
+      checkGradle(temporary.resolve("gradle-testng"), temporary.resolve("gradle-home"), feed, junit, testng);
+      System.out.println(
+          "The packages work in Maven and Gradle projects on JUnit "
+              + junit
+              + " and TestNG "
+              + testng
+              + ".");
     } finally {
       try (Stream<Path> paths = Files.walk(temporary)) {
         paths.sorted(Comparator.reverseOrder()).forEach(path -> path.toFile().delete());
@@ -97,6 +115,15 @@ public class CheckPackage {
   }
 
   private static void checkJars(Path feed) throws IOException {
+    Path testng = jar(feed, "frontrun-testng");
+    try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(testng.toFile())) {
+      require(
+          zip.getEntry("META-INF/services/org.testng.ITestNGListener") != null,
+          "The TestNG jar has no listener registration.");
+      require(
+          zip.stream().noneMatch(entry -> entry.getName().contains("Test.class")),
+          "The TestNG jar contains test classes.");
+    }
     Path adapter = jar(feed, "frontrun-junit-jupiter");
     try (ZipFile zip = new ZipFile(adapter.toFile())) {
       for (String service :
@@ -129,8 +156,8 @@ public class CheckPackage {
     }
   }
 
-  private static void checkMaven(Path project, Path repository, Path feed, String junit) throws Exception {
-    writeProject(project);
+  private static void checkMaven(Path project, Path repository, Path feed, String junit, String testng) throws Exception {
+    writeProject(project, testng != null);
     Files.writeString(
         project.resolve("pom.xml"),
         """
@@ -152,21 +179,24 @@ public class CheckPackage {
             <type>pom</type><scope>import</scope>
           </dependency></dependencies></dependencyManagement>
           <dependencies>
-            <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
-            <dependency><groupId>org.dblock</groupId><artifactId>frontrun-junit-jupiter</artifactId><version>%s</version><scope>test</scope></dependency>
+            %s
           </dependencies>
           <build><plugins><plugin>
             <artifactId>maven-surefire-plugin</artifactId><version>3.6.1</version>
           </plugin></plugins></build>
         </project>
         """
-            .formatted(feed.toUri(), junit, VERSION));
+            .formatted(feed.toUri(), junit, mavenDependencies(testng)));
     List<String> command = List.of("mvn", "-B", "-U", "-Dmaven.repo.local=" + repository, "test");
-    checkTool("Maven", project, project.resolve("target/frontrun"), command, Map.of(), line -> line.contains("Running shop."), line -> line.replaceAll(".*Running shop\\.", ""));
+    if (testng != null) {
+      checkTool("Maven with TestNG", project, project.resolve("target/frontrun"), command, Map.of(), isPrint(), withoutPrint(), true);
+      return;
+    }
+    checkTool("Maven", project, project.resolve("target/frontrun"), command, Map.of(), line -> line.contains("Running shop."), line -> line.replaceAll(".*Running shop\\.", ""), false);
   }
 
-  private static void checkGradle(Path project, Path home, Path feed, String junit) throws Exception {
-    writeProject(project);
+  private static void checkGradle(Path project, Path home, Path feed, String junit, String testng) throws Exception {
+    writeProject(project, testng != null);
     Files.writeString(project.resolve("settings.gradle"), "rootProject.name = 'consumer'\n");
     Files.writeString(
         project.resolve("build.gradle"),
@@ -176,18 +206,56 @@ public class CheckPackage {
         java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
         dependencies {
           testImplementation platform('org.junit:junit-bom:%s')
-          testImplementation 'org.junit.jupiter:junit-jupiter'
-          testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-          testImplementation 'org.dblock:frontrun-junit-jupiter:%s'
+          %s
         }
         test {
-          useJUnitPlatform()
+          %s
           testLogging { events 'started'; showStandardStreams = true }
         }
         """
-            .formatted(feed.toUri(), junit, VERSION));
+            .formatted(feed.toUri(), junit, gradleDependencies(testng), testng == null ? "useJUnitPlatform()" : "useTestNG()"));
     List<String> command = List.of("gradle", "--no-daemon", "--refresh-dependencies", "--console=plain", "test");
-    checkTool("Gradle", project, project.resolve("build/frontrun"), command, Map.of("GRADLE_USER_HOME", home.toString()), line -> line.contains(" > ") && line.endsWith("STARTED"), line -> line.replaceAll(" > .*", ""));
+    Map<String, String> environment = Map.of("GRADLE_USER_HOME", home.toString());
+    if (testng != null) {
+      checkTool("Gradle with TestNG", project, project.resolve("build/frontrun"), command, environment, isPrint(), withoutPrint(), true);
+      return;
+    }
+    checkTool("Gradle", project, project.resolve("build/frontrun"), command, environment, line -> line.contains(" > ") && line.endsWith("STARTED"), line -> line.replaceAll(" > .*", ""), false);
+  }
+
+  private static String mavenDependencies(String testng) {
+    
+    if (testng == null) {
+      return "<dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>\n"
+          + "    <dependency><groupId>org.dblock</groupId><artifactId>frontrun-junit-jupiter</artifactId><version>"
+          + VERSION
+          + "</version><scope>test</scope></dependency>";
+    }
+    return "<dependency><groupId>org.testng</groupId><artifactId>testng</artifactId><version>"
+        + testng
+        + "</version><scope>test</scope></dependency>\n"
+        + "    <dependency><groupId>org.dblock</groupId><artifactId>frontrun-testng</artifactId><version>"
+        + VERSION
+        + "</version><scope>test</scope></dependency>";
+  }
+
+  private static String gradleDependencies(String testng) {
+    if (testng == null) {
+      return "testImplementation 'org.junit.jupiter:junit-jupiter'\n"
+          + "  testRuntimeOnly 'org.junit.platform:junit-platform-launcher'\n"
+          + "  testImplementation 'org.dblock:frontrun-junit-jupiter:"
+          + VERSION
+          + "'";
+    }
+    return "testImplementation 'org.testng:testng:" + testng + "'\n  testImplementation 'org.dblock:frontrun-testng:" + VERSION + "'";
+  }
+
+  private static java.util.function.Predicate<String> isPrint() {
+    return line -> line.strip().startsWith("RAN ");
+  }
+
+  private static java.util.function.UnaryOperator<String> withoutPrint() {
+    return line -> line.strip().substring("RAN ".length());
   }
 
   /** Records a run, changes a line, and checks the selection and the order. */
@@ -198,7 +266,8 @@ public class CheckPackage {
       List<String> command,
       Map<String, String> environment,
       java.util.function.Predicate<String> isTest,
-      java.util.function.UnaryOperator<String> className)
+      java.util.function.UnaryOperator<String> className,
+      boolean byPrints)
       throws Exception {
     git(project, "init", "-q", "-b", "master");
     git(project, "config", "user.email", "test@example.com");
@@ -208,7 +277,7 @@ public class CheckPackage {
     git(project, "commit", "-q", "-m", "Baseline.");
 
     List<String> recorded = run(project, environment, command.toArray(String[]::new));
-    require(testsRun(recorded) == 4, tool + " did not run the four tests: " + recorded);
+    require(testsRun(recorded, isTest, byPrints) == 4, tool + " did not run the four tests: " + recorded);
     for (String file : List.of("baseline.json", "coverage.json.gz", "history.json")) {
       require(Files.exists(data.resolve(file)), tool + " did not write " + file + " in " + data + ".");
     }
@@ -220,7 +289,7 @@ public class CheckPackage {
     only.put("FRONTRUN_ONLY", "affected");
     List<String> selected = runAllowingFailure(project, only, command.toArray(String[]::new));
     List<String> tests = started(selected, isTest);
-    require(testsRun(selected) == 2, tool + " should run the two Discount tests: " + selected);
+    require(testsRun(selected, isTest, byPrints) == 2, tool + " should run the two Discount tests: " + selected);
     require(tests.stream().allMatch(test -> className.apply(test).startsWith("DiscountTest")), tool + " ran " + tests + ".");
     require(
         selected.stream().anyMatch(line -> line.contains("frontrun: Running 2 of 4 tests.")),
@@ -228,12 +297,15 @@ public class CheckPackage {
 
     List<String> ordered = runAllowingFailure(project, environment, command.toArray(String[]::new));
     List<String> all = started(ordered, isTest);
-    require(testsRun(ordered) == 4, tool + " should run all four tests: " + ordered);
+    require(testsRun(ordered, isTest, byPrints) == 4, tool + " should run all four tests: " + ordered);
     require(className.apply(all.get(0)).startsWith("DiscountTest"), tool + " ran " + all + ", not DiscountTest first.");
   }
 
   /** Counts the tests a run reports: Maven's summary line, or Gradle's started tests. */
-  private static int testsRun(List<String> output) {
+  private static int testsRun(List<String> output, java.util.function.Predicate<String> isTest, boolean byPrints) {
+    if (byPrints) {
+      return started(output, isTest).size();
+    }
     int started = 0;
     int summary = -1;
     java.util.regex.Pattern total = java.util.regex.Pattern.compile("Tests run: (\\d+), Failures: \\d+, Errors: \\d+, Skipped: \\d+$");
@@ -253,10 +325,10 @@ public class CheckPackage {
     return output.stream().map(String::strip).filter(isTest).toList();
   }
 
-  private static void writeProject(Path project) throws IOException {
+  private static void writeProject(Path project, boolean testng) throws IOException {
     write(project.resolve("src/main/java/shop/Shop.java"), SHOP);
-    write(project.resolve("src/test/java/shop/PriceTest.java"), PRICE_TEST);
-    write(project.resolve("src/test/java/shop/DiscountTest.java"), DISCOUNT_TEST);
+    write(project.resolve("src/test/java/shop/PriceTest.java"), testSource("PriceTest", PRICE_BODY, testng));
+    write(project.resolve("src/test/java/shop/DiscountTest.java"), testSource("DiscountTest", DISCOUNT_BODY, testng));
     write(project.resolve(".gitignore"), "target/\nbuild/\n.gradle/\n");
   }
 

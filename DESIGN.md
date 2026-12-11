@@ -23,8 +23,8 @@ No open source Java tool was found that orders tests inside the runner by change
 
 Adding one test dependency is the whole setup. Each adapter registers itself through `META-INF/services`.
 
-- `org.dblock:frontrun-core` holds the framework-neutral runtime, the probe agent, the changed-line mapping, and the ordering.
-- `org.dblock:frontrun-junit-jupiter` and `org.dblock:frontrun-testng` each depend on the core and on their framework. JUnit 4 has no module of its own, see below.
+- `org.dblock.frontrun:frontrun-core` holds the framework-neutral runtime, the probe agent, the changed-line mapping, and the ordering.
+- `org.dblock.frontrun:frontrun-junit-jupiter` and `org.dblock.frontrun:frontrun-testng` each depend on the core and on their framework. JUnit 4 has no module of its own, see below.
 
 Test projects need Java 17 or newer. The library compiles with `--release 17`.
 

@@ -165,7 +165,7 @@ public class CheckPackage {
   }
 
   private static Path jar(Path feed, String artifact) throws IOException {
-    try (Stream<Path> files = Files.walk(feed.resolve("org/dblock").resolve(artifact))) {
+    try (Stream<Path> files = Files.walk(feed.resolve("org/dblock/frontrun").resolve(artifact))) {
       return files
           .filter(path -> path.getFileName().toString().endsWith(".jar"))
           .filter(path -> !path.getFileName().toString().contains("-sources"))
@@ -270,7 +270,7 @@ public class CheckPackage {
   private static final String VINTAGE_DEPENDENCIES =
       "<dependency><groupId>junit</groupId><artifactId>junit</artifactId><version>4.13.2</version><scope>test</scope></dependency>\n"
           + "    <dependency><groupId>org.junit.vintage</groupId><artifactId>junit-vintage-engine</artifactId><scope>test</scope></dependency>\n"
-          + "    <dependency><groupId>org.dblock</groupId><artifactId>frontrun-junit-jupiter</artifactId><version>"
+          + "    <dependency><groupId>org.dblock.frontrun</groupId><artifactId>frontrun-junit-jupiter</artifactId><version>"
           + VERSION
           + "</version><scope>test</scope></dependency>";
 
@@ -278,14 +278,14 @@ public class CheckPackage {
     
     if (testng == null) {
       return "<dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>\n"
-          + "    <dependency><groupId>org.dblock</groupId><artifactId>frontrun-junit-jupiter</artifactId><version>"
+          + "    <dependency><groupId>org.dblock.frontrun</groupId><artifactId>frontrun-junit-jupiter</artifactId><version>"
           + VERSION
           + "</version><scope>test</scope></dependency>";
     }
     return "<dependency><groupId>org.testng</groupId><artifactId>testng</artifactId><version>"
         + testng
         + "</version><scope>test</scope></dependency>\n"
-        + "    <dependency><groupId>org.dblock</groupId><artifactId>frontrun-testng</artifactId><version>"
+        + "    <dependency><groupId>org.dblock.frontrun</groupId><artifactId>frontrun-testng</artifactId><version>"
         + VERSION
         + "</version><scope>test</scope></dependency>";
   }
@@ -294,11 +294,11 @@ public class CheckPackage {
     if (testng == null) {
       return "testImplementation 'org.junit.jupiter:junit-jupiter'\n"
           + "  testRuntimeOnly 'org.junit.platform:junit-platform-launcher'\n"
-          + "  testImplementation 'org.dblock:frontrun-junit-jupiter:"
+          + "  testImplementation 'org.dblock.frontrun:frontrun-junit-jupiter:"
           + VERSION
           + "'";
     }
-    return "testImplementation 'org.testng:testng:" + testng + "'\n  testImplementation 'org.dblock:frontrun-testng:" + VERSION + "'";
+    return "testImplementation 'org.testng:testng:" + testng + "'\n  testImplementation 'org.dblock.frontrun:frontrun-testng:" + VERSION + "'";
   }
 
   private static java.util.function.Predicate<String> isPrint() {

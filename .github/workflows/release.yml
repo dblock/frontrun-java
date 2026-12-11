@@ -51,7 +51,7 @@ jobs:
             echo "The tag v${VERSION} already exists." >&2
             exit 1
           fi
-          status=$(curl -s -o /dev/null -w '%{http_code}' "https://repo1.maven.org/maven2/org/dblock/frontrun-core/${VERSION}/frontrun-core-${VERSION}.pom")
+          status=$(curl -s -o /dev/null -w '%{http_code}' "https://repo1.maven.org/maven2/org/dblock/frontrun/frontrun-core/${VERSION}/frontrun-core-${VERSION}.pom")
           if [ "$status" != 404 ]; then
             echo "Maven Central already has ${VERSION}, or could not be read (HTTP ${status})." >&2
             exit 1
@@ -97,7 +97,7 @@ jobs:
           git ls-remote --exit-code --tags origin "refs/tags/v${VERSION}"
           gh release view "v${VERSION}" > /dev/null
           for artifact in frontrun-parent frontrun-core frontrun-junit-jupiter frontrun-testng; do
-            url="https://repo1.maven.org/maven2/org/dblock/${artifact}/${VERSION}/${artifact}-${VERSION}.pom"
+            url="https://repo1.maven.org/maven2/org/dblock/frontrun/${artifact}/${VERSION}/${artifact}-${VERSION}.pom"
             for attempt in $(seq 1 60); do
               if curl -sf -o /dev/null "$url"; then
                 echo "Found ${url}."

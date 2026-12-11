@@ -6,7 +6,7 @@ Publication, tags, GitHub Releases, authentication, repository protection change
 
 These steps are done once, by the repository owner.
 
-1. Verify the `org.dblock` namespace in the [Central Portal](https://central.sonatype.com). It needs a DNS TXT record on `dblock.org`, which the owner adds.
+1. Verify the `org.dblock.frontrun` namespace in the [Central Portal](https://central.sonatype.com), unless `org.dblock` is already verified there, which covers it. A new namespace needs a DNS TXT record on `dblock.org`, which the owner adds.
 2. Create a Central Portal user token, and a GPG key whose public half is on a key server.
 3. Create a GitHub environment named `release`, limited to the `master` branch, with no required reviewers. Add the secrets `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD` for the token, and `GPG_PRIVATE_KEY` and `GPG_PASSPHRASE` for the key.
 4. Remove the `pull_request` rule from the `master` ruleset, because the workflow pushes the release commit, the tag, and the next development version directly to `master`. Keep the force-push and deletion rules with no bypass actors, and read the effective rules back. Removing the rule permits direct pushes by every writer, not only the workflow, and ordinary development still goes through pull requests.

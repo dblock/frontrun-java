@@ -23,4 +23,5 @@
 - [#24](https://github.com/dblock/frontrun-java/pull/24): Run the benchmarks in CI only on demand - [@dblock](https://github.com/dblock).
 - [#25](https://github.com/dblock/frontrun-java/pull/25): Download from a Maven Central mirror in CI instead of retrying rate limited downloads - [@dblock](https://github.com/dblock).
 - [#26](https://github.com/dblock/frontrun-java/pull/26): Cache Maven dependencies per CI job instead of sharing one cache - [@dblock](https://github.com/dblock).
+- [#27](https://github.com/dblock/frontrun-java/pull/27): Publish under the group id `org.dblock.frontrun`, which matches the Java packages - [@dblock](https://github.com/dblock).
 - Your contribution here.

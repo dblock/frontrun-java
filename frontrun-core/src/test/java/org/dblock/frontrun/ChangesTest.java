@@ -52,6 +52,10 @@ class ChangesTest {
     git("config", "user.email", "test@example.com");
     git("config", "user.name", "Test");
     git("config", "commit.gpgsign", "false");
+    // Git starts background maintenance after a commit, which can still hold a lock when the
+    // temporary directory is deleted.
+    git("config", "maintenance.auto", "false");
+    git("config", "gc.auto", "0");
     write("src/main/java/shop/Shop.java", SHOP);
     write(
         "src/test/java/shop/ShopTest.java",

@@ -53,6 +53,10 @@ class VintageTest {
     GitForTests.run(root, "config", "user.email", "test@example.com");
     GitForTests.run(root, "config", "user.name", "Test");
     GitForTests.run(root, "config", "commit.gpgsign", "false");
+    // Git starts background maintenance after a commit, which can still hold a lock when the
+    // temporary directory is deleted.
+    GitForTests.run(root, "config", "maintenance.auto", "false");
+    GitForTests.run(root, "config", "gc.auto", "0");
     Files.writeString(root.resolve("pom.xml"), "<project/>\n");
     Files.writeString(root.resolve(".gitignore"), "target/\n");
     Path source = root.resolve("src/main/java/shop/Shop.java");

@@ -28,7 +28,8 @@ public class Release {
           "pom.xml",
           "frontrun-core/pom.xml",
           "frontrun-junit-jupiter/pom.xml",
-          "frontrun-testng/pom.xml");
+          "frontrun-testng/pom.xml",
+          "frontrun-benchmarks/pom.xml");
 
   public static void main(String[] arguments) throws Exception {
     String command = arguments.length == 1 ? arguments[0] : "";

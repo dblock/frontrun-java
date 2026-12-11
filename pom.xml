@@ -35,6 +35,7 @@
     <module>frontrun-core</module>
     <module>frontrun-junit-jupiter</module>
     <module>frontrun-testng</module>
+    <module>frontrun-benchmarks</module>
   </modules>
 
   <properties>

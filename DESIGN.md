@@ -106,6 +106,14 @@ There is no `frontrun-junit4` module. JUnit 4 has no service loader for listener
 
 `assets/logo.svg` is the logo and its editable source. It is hand-drawn for this project, with no third-party artwork, so it carries no other license. It keeps the identity of the other Frontrun projects, a rounded tile with a red chevron for the failing test that runs first and a green chevron for the passing tests, and adds a coffee cup for Java, with the chevrons rising from it like steam. There is no render step, because GitHub shows the SVG as it is. To change it, edit the SVG and check it at 107 pixels, the README size, and at 32 pixels.
 
+## Benchmarks
+
+`frontrun-benchmarks` uses JMH, the maintained benchmark harness of the OpenJDK, not hand-rolled timers. Its classes live in the `org.dblock.frontrun` package so that they can call the core's package-private phases, which works because the project does not use Java modules. The module is never deployed.
+
+`Workload` builds a project of a given number of tests with a fixed seed, so every run sees the same one. A project of `n` tests has `n / 5` source files of 100 lines. Each test runs 20 lines of each of 5 files, and a change edits 2 lines of each of 3 files. Every benchmark checks in its setup that the project behaves as planned, for example that the change selects some of the tests, so a benchmark cannot time broken behavior.
+
+The benchmarks time each phase on its own: `Changes.analyze` against a real Git repository, mapping changes to tests and ordering them, reading and writing the coverage map, rewriting a class to call probes, and one probe call. `SessionBenchmark` times a whole run through the public session, with and without recording, where the tests do no work, so it is what Frontrun adds to a run.
+
 ## Continuous Integration
 
 Teams cache the data directory with the GitHub Actions cache, keyed by branch with a fallback to the default branch's last passing build.

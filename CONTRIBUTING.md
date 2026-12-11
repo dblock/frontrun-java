@@ -42,6 +42,17 @@ Continuous integration has these conventions:
 
 Tests live in `src/test/java` of each module. The JUnit adapter's tests drive a real JUnit Launcher, and the TestNG adapter's tests drive a real `TestNG` run, both with the listeners loaded as a user's project loads them. `scripts/CheckPackage.java` is the check with real Maven and Gradle projects. Add focused behavioral tests for new or fixed behavior, including errors and edge cases. Prefer real Maven and Gradle subprocess and installed-artifact fixtures over mocks. Aim for coverage close to 100% of runtime code, inspect line and branch coverage, and report gaps rather than adding trivial assertions. Use `example.com` addresses in fixtures.
 
+## Benchmarks
+
+The `frontrun-benchmarks` module holds [JMH](https://github.com/openjdk/jmh) benchmarks of each phase of a run, and of a whole run through the session. It is not published. Run them from the repository root.
+
+```sh
+java scripts/Benchmark.java quick
+java scripts/Benchmark.java full Plan
+```
+
+`quick` runs projects of 100 and 1,000 tests once in about a minute, and the Test workflow runs it in a `Benchmarks` job that posts its table to the job summary without asserting thresholds, because runners vary. `full` adds 5,000 tests, more iterations, and two forks. An optional regular expression picks benchmarks by name. Compare a change with its base by running the same command on both, on an idle machine, several times in alternation, and report medians.
+
 ## Pull Requests
 
 - Start changes on a topic branch named `<username>/<topic>`, and work in a sibling worktree only for work that runs in parallel with other work.

@@ -89,6 +89,10 @@ A framework adapter talks to one `Session`. `start` reads `frontrun.json` and th
 
 A run is complete when `FRONTRUN_ONLY` is not set and the `test` system property, which the Surefire `-Dtest` option sets, is not. The Gradle `--tests` option cannot be seen, so such a run saves a smaller map. A test the map has no data for counts as affected, so a smaller map never causes a test to be skipped.
 
+## JUnit 4
+
+There is no `frontrun-junit4` module. JUnit 4 has no service loader for listeners, so a native adapter would need a listener configured in every build, which is not the setup this project promises. JUnit 4 tests that run on the JUnit Platform through `junit-vintage-engine` already reach `frontrun-junit-jupiter`, which records them and applies `FRONTRUN_ONLY` to them, with the same `Class#method()` names. The Platform gives engines no ordering hook, so these tests keep their own order. `VintageTest` runs a JUnit 4 fixture through a real launcher on the oldest and the latest JUnit.
+
 ## TestNG
 
 `frontrun-testng` registers `FrontrunListener` and `FrontrunTransformer` in `META-INF/services/org.testng.ITestNGListener`, which TestNG loads by itself, so adding the dependency is the whole setup. It is compiled against TestNG 7.5.1 and tested on that and on the latest release.

@@ -9,6 +9,7 @@ ASM
 JaCoCo
 Gradle
 Surefire
+SVG
 Coveralls
 Javadoc
 rb

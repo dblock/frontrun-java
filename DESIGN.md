@@ -102,6 +102,10 @@ There is no `frontrun-junit4` module. JUnit 4 has no service loader for listener
 - The same listener records each test. A test is named `Class#method(parameterTypes)`, so the invocations of a data provider merge into one. Code that runs around a class, such as `@BeforeClass`, counts toward every test of the class that ran.
 - A run is complete when `FRONTRUN_ONLY` is not set, the `test` system property is not set, and no `<test>` includes or excludes groups. A failing configuration method keeps the map from being saved.
 
+## Logo
+
+`assets/logo.svg` is the logo and its editable source. It is hand-drawn for this project, with no third-party artwork, so it carries no other license. It keeps the identity of the other Frontrun projects, a rounded tile with a red chevron for the failing test that runs first and a green chevron for the passing tests, and adds a coffee cup for Java, with the chevrons rising from it like steam. There is no render step, because GitHub shows the SVG as it is. To change it, edit the SVG and check it at 107 pixels, the README size, and at 32 pixels.
+
 ## Continuous Integration
 
 Teams cache the data directory with the GitHub Actions cache, keyed by branch with a fallback to the default branch's last passing build.

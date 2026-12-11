@@ -40,7 +40,7 @@ Continuous integration has these conventions:
 
 ## Documentation
 
-The README covers installation and a first use. Each topic users need has one page in `docs/`: [configuration](docs/configuration.md), [frameworks](docs/frameworks.md), [continuous integration](docs/continuous-integration.md), and [limitations](docs/limitations.md). Check a behavior against the code before documenting it, and change the docs in the same pull request as the behavior. `java scripts/CheckDocs.java` reads the README and `docs/`, and fails when an example names a module, version, setting, or script that does not exist.
+The README covers installation and a first use. Each topic users need has one page in `docs/`: [configuration](docs/configuration.md), [frameworks](docs/frameworks.md), [continuous integration](docs/continuous-integration.md), and [limitations](docs/limitations.md), and [installing with an agent](docs/agents.md). Check a behavior against the code before documenting it, and change the docs in the same pull request as the behavior. `java scripts/CheckDocs.java` reads the README and `docs/`, and fails when an example names a module, version, setting, or script that does not exist.
 
 ## Tests
 

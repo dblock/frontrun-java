@@ -8,6 +8,14 @@ Run the Java tests most likely to fail first. Frontrun records which lines each 
 
 ## Installation
 
+Paste this into your coding agent:
+
+```text
+Install Frontrun in this project: read https://raw.githubusercontent.com/dblock/frontrun-java/master/docs/agents.md and follow it.
+```
+
+To install manually:
+
 Frontrun needs Java 17 or newer, Git, Maven or Gradle, and JUnit Jupiter 5.8.2 or newer, including JUnit 6, or TestNG 7.5.1 or newer. Add the adapter for your framework as a test dependency.
 
 ```xml
@@ -46,6 +54,7 @@ Without `FRONTRUN_ONLY`, all the tests run, with the likely failures first. Fron
 - [Frameworks](docs/frameworks.md): JUnit Jupiter, TestNG, and JUnit 4.
 - [Continuous Integration](docs/continuous-integration.md): keeping the data between runs on GitHub Actions.
 - [Limitations](docs/limitations.md): what Frontrun cannot see.
+- [Installing With an Agent](docs/agents.md): the steps an agent follows, and the instructions it adds to `AGENTS.md`.
 - [Demos](demos/README.md): a small shop tested with JUnit Jupiter, TestNG, and JUnit 4, with recordings.
 
 ## Contributing

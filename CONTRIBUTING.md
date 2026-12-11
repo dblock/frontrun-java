@@ -21,10 +21,11 @@ java scripts/CheckPackage.java
 
 Run `mvn verify` and `npm run lint` before every push, including PR updates, and `java scripts/CheckPackage.java` when packaging or an adapter changes. `mvn verify` also writes the JaCoCo coverage report to `frontrun-core/target/site/jacoco/jacoco.xml`.
 
-`npm run lint` runs two checks:
+`npm run lint` runs three checks:
 
 - `npm run lint:code` checks Java formatting with Spotless and google-java-format. Run `mvn spotless:apply` to fix it.
 - `npm run lint:markdown` checks Markdown structure, links, title-case headings, single-line paragraphs, and US English spelling with software terms and the reviewed `.spellcheck.txt`. Fix typos rather than adding them to the vocabulary.
+- `npm run lint:docs` runs `java scripts/CheckDocs.java`, which checks that the XML examples are well-formed, that the install snippets name modules of this repository at the next or the latest released version, that every `java scripts/<name>.java` command names a script that exists, and that every `FRONTRUN_*` variable and `frontrun.*` setting the documents mention appears in the source code.
 
 Keep Markdown paragraphs on one source line. Use title case for Markdown headings and for YAML workflow, job, and step display names, preserving proper names, acronyms, identifiers, and expressions. YAML display names are a convention without a checker.
 

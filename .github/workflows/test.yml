@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   test:
-    name: Test on Java ${{ matrix.entry.java }} on ${{ matrix.entry.os }}
+    name: Test on Java ${{ matrix.entry.java }} on ${{ matrix.entry.os }}${{ matrix.entry.junit && format(' with JUnit {0}', matrix.entry.junit) || '' }}
     runs-on: ${{ matrix.entry.os }}
     strategy:
       fail-fast: false
@@ -25,6 +25,7 @@ jobs:
           - { java: '25', os: ubuntu-latest }
           - { java: '25', os: macos-latest }
           - { java: '25', os: windows-latest }
+          - { java: '25', os: ubuntu-latest, junit: '6.1.3' }
     steps:
       - name: Check Out Source
         uses: actions/checkout@v7.0.1
@@ -37,13 +38,13 @@ jobs:
           java-version: ${{ matrix.entry.java }}
           cache: maven
       - name: Run Tests
-        run: mvn -B verify
+        run: mvn -B verify ${{ matrix.entry.junit && format('-Djunit.version={0}', matrix.entry.junit) || '' }}
       - name: Report Coverage
         uses: coverallsapp/github-action@v2.3.8
         with:
-          file: frontrun-core/target/site/jacoco/jacoco.xml
+          files: frontrun-core/target/site/jacoco/jacoco.xml frontrun-junit-jupiter/target/site/jacoco/jacoco.xml
           format: jacoco
-          flag-name: java-${{ matrix.entry.java }}-${{ matrix.entry.os }}
+          flag-name: java-${{ matrix.entry.java }}-${{ matrix.entry.os }}-junit-${{ matrix.entry.junit || 'default' }}
           parallel: true
   coverage:
     name: Finish Coverage

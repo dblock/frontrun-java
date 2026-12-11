@@ -3,10 +3,12 @@ package org.dblock.frontrun;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.file.Path;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.SortedSet;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -22,7 +24,22 @@ public final class Session {
     void finish(boolean failed);
   }
 
-  private record Result(boolean failed, long durationMs, Map<String, SortedSet<Integer>> lines) {}
+  /** Tests that share setup code, such as the tests of one class. */
+  public interface Group {
+    /** Ends the group and credits what it ran to those of its tests that ran. */
+    void finish(Collection<TestRef> tests);
+  }
+
+  private record Result(boolean failed, long durationMs, Map<String, SortedSet<Integer>> lines) {
+    Result merge(Result other) {
+      Map<String, SortedSet<Integer>> merged = new TreeMap<>();
+      lines.forEach((path, set) -> merged.put(path, new TreeSet<>(set)));
+      other
+          .lines()
+          .forEach((path, set) -> merged.computeIfAbsent(path, k -> new TreeSet<>()).addAll(set));
+      return new Result(failed || other.failed(), durationMs + other.durationMs(), merged);
+    }
+  }
 
   private final PrintStream out;
   private final Settings settings;
@@ -63,6 +80,9 @@ public final class Session {
 
   /** Starts a session. It returns a disabled session when the project cannot be used. */
   public static Session start(Path projectDir, Settings settings, PrintStream out) {
+    if (!settings.enabled()) {
+      return disabled(out, settings);
+    }
     try {
       Path root = Path.of(Git.run(projectDir, "rev-parse", "--show-toplevel").strip());
       String head = Git.run(root, "rev-parse", "HEAD").strip();
@@ -93,7 +113,7 @@ public final class Session {
       Plan used = plan != null ? plan : new Plan(null, history, config.recent());
       Session session =
           new Session(out, settings, root, store, config, history, head, used, reason);
-      session.hasBaseline = plan != null;
+      session.lastTier = lastTier(settings, plan != null, out);
       return session;
     } catch (IOException | RuntimeException e) {
       warn(out, "Frontrun is off for this run: " + e.getMessage());
@@ -101,7 +121,9 @@ public final class Session {
     }
   }
 
-  private boolean hasBaseline;
+  private static final int ALL = 5;
+  private volatile boolean failedOutsideTests;
+  private int lastTier = ALL;
   private boolean enabled = true;
 
   private static Session disabled(PrintStream out, Settings settings) {
@@ -165,27 +187,53 @@ public final class Session {
     if (!enabled) {
       return tests;
     }
-    List<TestRef> ordered = plan.order(tests);
-    String only = settings.only();
-    if (only == null) {
-      return ordered;
+    List<TestRef> selected = plan.select(plan.order(tests), lastTier);
+    summary(selected.size(), tests.size());
+    return selected;
+  }
+
+  private void summary(int selected, int total) {
+    if (!enabled || lastTier == ALL) {
+      return;
     }
-    int lastTier = "affected".equals(only) ? 3 : 4;
-    if (!"likely".equals(only) && !"affected".equals(only)) {
-      warn(out, "FRONTRUN_ONLY must be likely or affected, so every test runs.");
-      return ordered;
-    }
-    if (!hasBaseline) {
-      warn(out, "There is no usable baseline, so every test runs.");
-      return ordered;
-    }
-    List<TestRef> selected = plan.select(ordered, lastTier);
     if (impactReason != null) {
       warn(out, "Running every test: " + impactReason);
     } else {
-      warn(out, "Running " + selected.size() + " of " + tests.size() + " tests.");
+      warn(out, "Running " + selected + " of " + total + " tests.");
     }
-    return selected;
+  }
+
+  private static int lastTier(Settings settings, boolean hasBaseline, PrintStream out) {
+    String only = settings.only();
+    if (only == null) {
+      return ALL;
+    }
+    if (!"likely".equals(only) && !"affected".equals(only)) {
+      warn(out, "FRONTRUN_ONLY must be likely or affected, so every test runs.");
+      return ALL;
+    }
+    if (!hasBaseline) {
+      warn(out, "There is no usable baseline, so every test runs.");
+      return ALL;
+    }
+    return "affected".equals(only) ? 3 : 4;
+  }
+
+  /** Returns whether Frontrun is doing anything in this run. */
+  public boolean isEnabled() {
+    return enabled;
+  }
+
+  /** Returns whether {@code FRONTRUN_ONLY} leaves tests out of this run. */
+  public boolean isSelecting() {
+    return enabled && lastTier < ALL;
+  }
+
+  /**
+   * Says that something failed outside a test, such as a one-time setup, so the run did not pass.
+   */
+  public void markFailed() {
+    failedOutsideTests = true;
   }
 
   /** Starts recording a test on the calling thread. */
@@ -198,8 +246,51 @@ public final class Session {
     return failed -> {
       long durationMs = (System.nanoTime() - started) / 1_000_000;
       Map<String, SortedSet<Integer>> lines = scope == null ? Map.of() : scope.end();
-      results.put(test.key(), new Result(failed, durationMs, lines));
+      results.merge(test.key(), new Result(failed, durationMs, lines), Result::merge);
     };
+  }
+
+  /** Starts recording code that runs once for many tests, such as a class's one-time setup. */
+  public Group beginGroup() {
+    if (!enabled || !settings.record()) {
+      return tests -> {};
+    }
+    Recorder.Scope scope = Recorder.begin();
+    return tests -> {
+      Result shared = new Result(false, 0, scope.end());
+      for (TestRef test : tests) {
+        results.computeIfPresent(
+            test.key(),
+            (key, result) ->
+                new Result(result.failed(), result.durationMs(), shared.merge(result).lines()));
+      }
+    };
+  }
+
+  /** Returns where a test sorts: lower runs earlier. Tests that tie keep the framework's order. */
+  public long rank(TestRef test) {
+    if (!enabled) {
+      return 0;
+    }
+    return ((long) plan.tier(test) << 40)
+        | Math.min(history.durationMs(test.key()), (1L << 40) - 1);
+  }
+
+  /** Returns where a group of tests, such as a class, sorts: the rank of its best test. */
+  public long rank(Collection<TestRef> tests) {
+    return tests.stream().mapToLong(this::rank).min().orElse(Long.MAX_VALUE);
+  }
+
+  /**
+   * Returns whether {@code FRONTRUN_ONLY} leaves a test in. Every test stays when it is not set.
+   */
+  public boolean isSelected(TestRef test) {
+    return !enabled || plan.tier(test) <= lastTier;
+  }
+
+  /** Says what {@code FRONTRUN_ONLY} selected, for adapters that select one test at a time. */
+  public void report(int selected, int total) {
+    summary(selected, total);
   }
 
   /**
@@ -217,7 +308,7 @@ public final class Session {
     try {
       results.forEach((test, result) -> history.add(test, result.failed(), result.durationMs()));
       store.saveHistory(history);
-      boolean passed = results.values().stream().noneMatch(Result::failed);
+      boolean passed = !failedOutsideTests && results.values().stream().noneMatch(Result::failed);
       if (settings.record()
           && complete
           && passed

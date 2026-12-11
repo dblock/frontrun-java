@@ -13,8 +13,14 @@ import java.util.SortedSet;
  * @param reason why every test is likely, or null
  * @param tests the tests that ran a changed line, when not full
  * @param changedTestFiles the changed or new test files, relative to the project
+ * @param known the tests the coverage map has data for, so that a test it lacks counts as affected
  */
-record Impact(boolean full, String reason, Set<String> tests, Set<String> changedTestFiles) {
+record Impact(
+    boolean full,
+    String reason,
+    Set<String> tests,
+    Set<String> changedTestFiles,
+    Set<String> known) {
   /** Connects changed lines to the tests that ran them. */
   static Impact of(Changes.Result changes, CoverageMap map) {
     if (changes.isFull()) {
@@ -44,10 +50,10 @@ record Impact(boolean full, String reason, Set<String> tests, Set<String> change
         }
       }
     }
-    return new Impact(false, null, tests, changes.changedTests());
+    return new Impact(false, null, tests, changes.changedTests(), map.tests().keySet());
   }
 
   private static Impact everything(String reason) {
-    return new Impact(true, reason, Set.of(), Set.of());
+    return new Impact(true, reason, Set.of(), Set.of(), Set.of());
   }
 }

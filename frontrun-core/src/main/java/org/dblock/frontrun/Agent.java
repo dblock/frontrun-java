@@ -8,17 +8,20 @@ import net.bytebuddy.agent.ByteBuddyAgent;
 
 /** Instruments the project's own classes, loaded or not yet loaded, in the running JVM. */
 public final class Agent {
-  private static boolean installed;
+  private static final java.util.List<Path> ROOTS = new java.util.ArrayList<>();
 
   private Agent() {}
 
-  /** Instruments classes loaded from folders under {@code root}. Safe to call more than once. */
+  /**
+   * Instruments classes loaded from folders under {@code root}. Safe to call more than once, and a
+   * root that an earlier call already covers changes nothing.
+   */
   public static synchronized void install(Path root) {
-    if (installed) {
+    Path base = root.toAbsolutePath().normalize();
+    if (ROOTS.stream().anyMatch(base::startsWith)) {
       return;
     }
     Instrumentation instrumentation = ByteBuddyAgent.install();
-    Path base = root.toAbsolutePath().normalize();
     instrumentation.addTransformer(new Transformer(base), true);
     for (Class<?> loaded : instrumentation.getAllLoadedClasses()) {
       if (instrumentation.isModifiableClass(loaded)
@@ -31,7 +34,7 @@ public final class Agent {
         }
       }
     }
-    installed = true;
+    ROOTS.add(base);
   }
 
   record Transformer(Path root) implements ClassFileTransformer {

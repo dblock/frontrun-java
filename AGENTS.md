@@ -13,7 +13,8 @@ Read [Contributing](CONTRIBUTING.md) for setup, commands, tests, and PR rules, a
 - Never break the user's run: configuration and data errors warn once on standard error and keep the framework's order.
 - Write messages as full sentences that end with a period.
 - Test behavior with real Maven and Gradle runs in subprocesses, not mocks alone. Aim for close to full line and branch coverage, and report gaps with reasons.
-- Validate with `mvn verify` and `npm run lint` before every push.
+- Adapters register through `META-INF/services` and call only the core's public `Session`. A test is named `Class#method(parameterTypes)` the same way in the orderers, the filter, and the listener.
+- Validate with `mvn verify` and `npm run lint` before every push, and with `java scripts/CheckPackage.java` when packaging or an adapter changes.
 
 ## Safety
 

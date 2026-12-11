@@ -22,7 +22,12 @@ class PlanTest {
   }
 
   private static Impact impact() {
-    return new Impact(false, null, Set.of("A#a", "B#b"), Set.of("src/test/java/shop/C.java"));
+    return new Impact(
+        false,
+        null,
+        Set.of("A#a", "B#b"),
+        Set.of("src/test/java/shop/C.java"),
+        Set.of("A#a", "B#b", "C#c", "D#d"));
   }
 
   @Test
@@ -55,7 +60,7 @@ class PlanTest {
 
   @Test
   void everyTestIsLikelyWhenTheImpactIsFull() {
-    Plan plan = new Plan(new Impact(true, "x", Set.of(), Set.of()), history(), 1);
+    Plan plan = new Plan(new Impact(true, "x", Set.of(), Set.of(), Set.of()), history(), 1);
     assertEquals(1, plan.tier(A));
     assertEquals(3, plan.tier(D));
   }
@@ -64,7 +69,10 @@ class PlanTest {
   void matchesAKotlinTestFileAndNamesNestedClassesByTheirOuterClass() {
     Plan plan =
         new Plan(
-            new Impact(false, null, Set.of(), Set.of("src/test/kotlin/shop/K.kt")), history(), 1);
+            new Impact(
+                false, null, Set.of(), Set.of("src/test/kotlin/shop/K.kt"), Set.of("K#k", "L#l")),
+            history(),
+            1);
     assertEquals(2, plan.tier(new TestRef("K#k", "shop.K$Inner")));
     assertEquals(5, plan.tier(new TestRef("L#l", "shop.L")));
     assertEquals("shop/C", C.sourceBase());

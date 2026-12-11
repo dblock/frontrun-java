@@ -7,7 +7,7 @@ Read [Design](DESIGN.md) and [Automated Contributor Instructions](AGENTS.md) bef
 Requirements:
 
 - JDK 25 or newer to build. The library targets Java 17.
-- Maven 3.9 or newer.
+- Maven 3.9 or newer, and Gradle for the package check.
 - Node.js from `.nvmrc`, for documentation lint.
 
 Verify and prefer current stable releases when selecting or updating dependencies, tools, and GitHub Actions. Keep the supported runtime floor, Java 17, separate from development tool requirements.
@@ -16,9 +16,10 @@ Verify and prefer current stable releases when selecting or updating dependencie
 npm ci
 mvn verify
 npm run lint
+java scripts/CheckPackage.java
 ```
 
-Run `mvn verify` and `npm run lint` before every push, including PR updates. `mvn verify` also writes the JaCoCo coverage report to `frontrun-core/target/site/jacoco/jacoco.xml`.
+Run `mvn verify` and `npm run lint` before every push, including PR updates, and `java scripts/CheckPackage.java` when packaging or an adapter changes. `mvn verify` also writes the JaCoCo coverage report to `frontrun-core/target/site/jacoco/jacoco.xml`.
 
 `npm run lint` runs two checks:
 
@@ -31,13 +32,14 @@ Continuous integration has these conventions:
 
 - Test, Lint, and Package are separate GitHub Actions workflows with least-privilege permissions, Maven and npm caching, and a concurrency group that cancels superseded pull request runs.
 - Each matrix uses one `matrix.entry` array of explicit inline combinations, without `include` or `exclude`.
-- Test runs on Java 17, 21, and 25, and on Linux, macOS, and Windows.
+- Test runs on Java 17, 21, and 25, on Linux, macOS, and Windows, and on the oldest and the latest JUnit with `-Djunit.version`.
+- Package publishes the artifacts to a temporary feed, then builds Maven and Gradle projects against exactly those files, on the oldest and the latest JUnit.
 - No Danger checks are configured.
 - Test reports JaCoCo coverage to Coveralls, with one parallel report per matrix entry.
 
 ## Tests
 
-Tests live in `src/test/java` of each module. Add focused behavioral tests for new or fixed behavior, including errors and edge cases. Prefer real Maven and Gradle subprocess and installed-artifact fixtures over mocks. Aim for coverage close to 100% of runtime code, inspect line and branch coverage, and report gaps rather than adding trivial assertions. Use `example.com` addresses in fixtures.
+Tests live in `src/test/java` of each module. The adapter's tests drive a real JUnit Launcher with the Frontrun listeners. `scripts/CheckPackage.java` is the check with real Maven and Gradle projects. Add focused behavioral tests for new or fixed behavior, including errors and edge cases. Prefer real Maven and Gradle subprocess and installed-artifact fixtures over mocks. Aim for coverage close to 100% of runtime code, inspect line and branch coverage, and report gaps rather than adding trivial assertions. Use `example.com` addresses in fixtures.
 
 ## Pull Requests
 

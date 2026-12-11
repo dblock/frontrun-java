@@ -15,13 +15,19 @@ public final class FrontrunSessionListener implements LauncherSessionListener {
   static final String CLASS_ORDER = "junit.jupiter.testclass.order.default";
   static final String METHOD_ORDER = "junit.jupiter.testmethod.order.default";
 
+  // The orderers are named, not referenced, because they implement Jupiter interfaces. A project
+  // that runs JUnit 4 tests through the Vintage engine has no Jupiter, and loading an orderer
+  // there would fail the whole run.
+  static final String CLASS_ORDERER = "org.dblock.frontrun.junit.FrontrunClassOrderer";
+  static final String METHOD_ORDERER = "org.dblock.frontrun.junit.FrontrunMethodOrderer";
+
   @Override
   public void launcherSessionOpened(LauncherSession session) {
     if (!Frontrun.session().isEnabled()) {
       return;
     }
-    useByDefault(CLASS_ORDER, FrontrunClassOrderer.class);
-    useByDefault(METHOD_ORDER, FrontrunMethodOrderer.class);
+    useByDefault(CLASS_ORDER, CLASS_ORDERER);
+    useByDefault(METHOD_ORDER, METHOD_ORDERER);
   }
 
   @Override
@@ -32,9 +38,9 @@ public final class FrontrunSessionListener implements LauncherSessionListener {
   }
 
   /** Orders with Frontrun unless the project already chose an order. */
-  private static void useByDefault(String parameter, Class<?> orderer) {
+  private static void useByDefault(String parameter, String orderer) {
     if (System.getProperty(parameter) == null && !inPropertiesFile(parameter)) {
-      System.setProperty(parameter, orderer.getName());
+      System.setProperty(parameter, orderer);
     }
   }
 

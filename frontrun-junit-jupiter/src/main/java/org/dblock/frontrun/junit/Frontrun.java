@@ -76,10 +76,19 @@ final class Frontrun {
       tests.add(ref(testClass, method));
     }
     for (Class<?> nested : testClass.getDeclaredClasses()) {
-      if (AnnotationSupport.isAnnotated(nested, Nested.class)) {
+      if (isNested(nested)) {
         tests.addAll(testsOf(nested));
       }
     }
     return tests;
+  }
+
+  /** Returns whether the class is {@code @Nested}, which it is not when there is no Jupiter. */
+  private static boolean isNested(Class<?> type) {
+    try {
+      return AnnotationSupport.isAnnotated(type, Nested.class);
+    } catch (NoClassDefFoundError noJupiter) {
+      return false;
+    }
   }
 }

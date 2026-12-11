@@ -92,7 +92,7 @@ A run is complete when `FRONTRUN_ONLY` is not set and the `test` system property
 
 ## JUnit 4
 
-There is no `frontrun-junit4` module. JUnit 4 has no service loader for listeners, so a native adapter would need a listener configured in every build, which is not the setup this project promises. JUnit 4 tests that run on the JUnit Platform through `junit-vintage-engine` already reach `frontrun-junit-jupiter`, which records them and applies `FRONTRUN_ONLY` to them, with the same `Class#method()` names. The Platform gives engines no ordering hook, so these tests keep their own order. `VintageTest` runs a JUnit 4 fixture through a real launcher on the oldest and the latest JUnit.
+There is no `frontrun-junit4` module. JUnit 4 has no service loader for listeners, so a native adapter would need a listener configured in every build, which is not the setup this project promises. JUnit 4 tests that run on the JUnit Platform through `junit-vintage-engine` already reach `frontrun-junit-jupiter`, which records them and applies `FRONTRUN_ONLY` to them, with the same `Class#method()` names. The Platform gives engines no ordering hook, so these tests keep their own order. `VintageTest` runs a JUnit 4 fixture through a real launcher on the oldest and the latest JUnit, and `scripts/CheckPackage.java` builds a Maven project that has only JUnit 4 and the Vintage engine, with no Jupiter. That project is why the adapter names its orderers in system properties and treats a missing `@Nested` as false, because the classes that implement Jupiter interfaces would not load there.
 
 ## TestNG
 

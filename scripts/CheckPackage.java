@@ -69,12 +69,14 @@ public class CheckPackage {
       """;
 
   /** Builds a test class that prints its name when a test starts, for the TestNG checks. */
-  private static String testSource(String name, String body, boolean testng) {
+  private static String testSource(String name, String body, String framework) {
     String imports =
-        testng
-            ? "import static org.testng.Assert.assertEquals;\n\nimport org.testng.annotations.Test;\n"
-            : "import static org.junit.jupiter.api.Assertions.assertEquals;\n\nimport org.junit.jupiter.api.Test;\n";
-    String visibility = testng ? "public " : "";
+        switch (framework) {
+          case "testng" -> "import static org.testng.Assert.assertEquals;\n\nimport org.testng.annotations.Test;\n";
+          case "junit4" -> "import static org.junit.Assert.assertEquals;\n\nimport org.junit.Test;\n";
+          default -> "import static org.junit.jupiter.api.Assertions.assertEquals;\n\nimport org.junit.jupiter.api.Test;\n";
+        };
+    String visibility = framework.equals("jupiter") ? "" : "public ";
     String print = "private static void print() { System.out.println(\"RAN " + name + "\"); }\n";
     return "package shop;\n\n"
         + imports
@@ -116,8 +118,9 @@ public class CheckPackage {
       checkGradle(temporary.resolve("gradle"), temporary.resolve("gradle-home"), feed, junit, null);
       checkMaven(temporary.resolve("maven-testng"), temporary.resolve("m2"), feed, junit, testng);
       checkGradle(temporary.resolve("gradle-testng"), temporary.resolve("gradle-home"), feed, junit, testng);
+      checkMavenVintage(temporary.resolve("maven-vintage"), temporary.resolve("m2"), feed, junit);
       System.out.println(
-          "The packages work in Maven and Gradle projects on JUnit "
+          "The packages work in Maven and Gradle projects, and in a Maven project with only JUnit 4, on JUnit "
               + junit
               + " and TestNG "
               + testng
@@ -172,7 +175,35 @@ public class CheckPackage {
   }
 
   private static void checkMaven(Path project, Path repository, Path feed, String junit, String testng) throws Exception {
-    writeProject(project, testng != null);
+    writeProject(project, testng != null ? "testng" : "jupiter");
+    writePom(project, feed, junit, mavenDependencies(testng));
+    List<String> command = mavenCommand(repository);
+    if (testng != null) {
+      checkTool("Maven with TestNG", project, project.resolve("target/frontrun"), command, Map.of(), isPrint(), withoutPrint(), true, true);
+      return;
+    }
+    checkTool("Maven", project, project.resolve("target/frontrun"), command, Map.of(), line -> line.contains("Running shop."), line -> line.replaceAll(".*Running shop\\.", ""), false, true);
+  }
+
+  /**
+   * Checks a project that has only JUnit 4 and the Vintage engine, with no Jupiter. Frontrun records
+   * and selects its tests, but cannot reorder them, because the Platform has no hook for that.
+   */
+  private static void checkMavenVintage(Path project, Path repository, Path feed, String junit) throws Exception {
+    writeProject(project, "junit4");
+    writePom(project, feed, junit, VINTAGE_DEPENDENCIES);
+    checkTool("Maven with the Vintage engine", project, project.resolve("target/frontrun"), mavenCommand(repository), Map.of(), line -> line.contains("Running shop."), line -> line.replaceAll(".*Running shop\\.", ""), false, false);
+  }
+
+  private static List<String> mavenCommand(Path repository) throws IOException {
+    // The consumer is outside this repository, so it does not read .mvn/maven.config by itself.
+    List<String> command = new ArrayList<>(List.of("mvn", "-B", "-U", "-Dmaven.repo.local=" + repository));
+    command.addAll(Files.readAllLines(Path.of(".mvn/maven.config")));
+    command.add("test");
+    return command;
+  }
+
+  private static void writePom(Path project, Path feed, String junit, String dependencies) throws IOException {
     Files.writeString(
         project.resolve("pom.xml"),
         """
@@ -201,20 +232,11 @@ public class CheckPackage {
           </plugin></plugins></build>
         </project>
         """
-            .formatted(feed.toUri(), junit, mavenDependencies(testng)));
-    // The consumer is outside this repository, so it does not read .mvn/maven.config by itself.
-    List<String> command = new ArrayList<>(List.of("mvn", "-B", "-U", "-Dmaven.repo.local=" + repository));
-    command.addAll(Files.readAllLines(Path.of(".mvn/maven.config")));
-    command.add("test");
-    if (testng != null) {
-      checkTool("Maven with TestNG", project, project.resolve("target/frontrun"), command, Map.of(), isPrint(), withoutPrint(), true);
-      return;
-    }
-    checkTool("Maven", project, project.resolve("target/frontrun"), command, Map.of(), line -> line.contains("Running shop."), line -> line.replaceAll(".*Running shop\\.", ""), false);
+            .formatted(feed.toUri(), junit, dependencies));
   }
 
   private static void checkGradle(Path project, Path home, Path feed, String junit, String testng) throws Exception {
-    writeProject(project, testng != null);
+    writeProject(project, testng != null ? "testng" : "jupiter");
     Files.writeString(project.resolve("settings.gradle"), "rootProject.name = 'consumer'\n");
     Files.writeString(
         project.resolve("build.gradle"),
@@ -235,11 +257,18 @@ public class CheckPackage {
     List<String> command = List.of("gradle", "--no-daemon", "--refresh-dependencies", "--console=plain", "test");
     Map<String, String> environment = Map.of("GRADLE_USER_HOME", home.toString());
     if (testng != null) {
-      checkTool("Gradle with TestNG", project, project.resolve("build/frontrun"), command, environment, isPrint(), withoutPrint(), true);
+      checkTool("Gradle with TestNG", project, project.resolve("build/frontrun"), command, environment, isPrint(), withoutPrint(), true, true);
       return;
     }
-    checkTool("Gradle", project, project.resolve("build/frontrun"), command, environment, line -> line.contains(" > ") && line.endsWith("STARTED"), line -> line.replaceAll(" > .*", ""), false);
+    checkTool("Gradle", project, project.resolve("build/frontrun"), command, environment, line -> line.contains(" > ") && line.endsWith("STARTED"), line -> line.replaceAll(" > .*", ""), false, true);
   }
+
+  private static final String VINTAGE_DEPENDENCIES =
+      "<dependency><groupId>junit</groupId><artifactId>junit</artifactId><version>4.13.2</version><scope>test</scope></dependency>\n"
+          + "    <dependency><groupId>org.junit.vintage</groupId><artifactId>junit-vintage-engine</artifactId><scope>test</scope></dependency>\n"
+          + "    <dependency><groupId>org.dblock</groupId><artifactId>frontrun-junit-jupiter</artifactId><version>"
+          + VERSION
+          + "</version><scope>test</scope></dependency>";
 
   private static String mavenDependencies(String testng) {
     
@@ -285,7 +314,8 @@ public class CheckPackage {
       Map<String, String> environment,
       java.util.function.Predicate<String> isTest,
       java.util.function.UnaryOperator<String> className,
-      boolean byPrints)
+      boolean byPrints,
+      boolean reorders)
       throws Exception {
     git(project, "init", "-q", "-b", "master");
     git(project, "config", "user.email", "test@example.com");
@@ -313,6 +343,9 @@ public class CheckPackage {
         selected.stream().anyMatch(line -> line.contains("frontrun: Running 2 of 4 tests.")),
         tool + " did not report the selection.");
 
+    if (!reorders) {
+      return;
+    }
     List<String> ordered = runAllowingFailure(project, environment, command.toArray(String[]::new));
     List<String> all = started(ordered, isTest);
     require(testsRun(ordered, isTest, byPrints) == 4, tool + " should run all four tests: " + ordered);
@@ -343,10 +376,10 @@ public class CheckPackage {
     return output.stream().map(String::strip).filter(isTest).toList();
   }
 
-  private static void writeProject(Path project, boolean testng) throws IOException {
+  private static void writeProject(Path project, String framework) throws IOException {
     write(project.resolve("src/main/java/shop/Shop.java"), SHOP);
-    write(project.resolve("src/test/java/shop/PriceTest.java"), testSource("PriceTest", PRICE_BODY, testng));
-    write(project.resolve("src/test/java/shop/DiscountTest.java"), testSource("DiscountTest", DISCOUNT_BODY, testng));
+    write(project.resolve("src/test/java/shop/PriceTest.java"), testSource("PriceTest", PRICE_BODY, framework));
+    write(project.resolve("src/test/java/shop/DiscountTest.java"), testSource("DiscountTest", DISCOUNT_BODY, framework));
     write(project.resolve(".gitignore"), "target/\nbuild/\n.gradle/\n");
   }
 

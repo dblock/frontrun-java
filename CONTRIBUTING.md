@@ -31,9 +31,10 @@ Keep Markdown paragraphs on one source line. Use title case for Markdown heading
 Continuous integration has these conventions:
 
 - Test, Lint, and Package are separate GitHub Actions workflows with least-privilege permissions, Maven caching, and a concurrency group that cancels superseded pull request runs.
+- `.mvn/maven.config` makes Maven retry the 429 Too Many Requests answers that Maven Central gives to busy runners, which Maven's defaults do not survive. It sets the retry count, the wait, and the retried status codes under both property prefixes, `aether.connector.http` for Maven 3.9 and `aether.transport.http` for Maven 3.10 and later, because each version reads only its own. `scripts/CheckPackage.java` passes the same file to the Maven projects it builds.
 - Each matrix uses one `matrix.entry` array of explicit inline combinations, without `include` or `exclude`.
 - Test runs on Java 17, 21, and 25, on Linux, macOS, and Windows, and on the oldest and the latest JUnit with `-Djunit.version`, and on the oldest and the latest TestNG with `-Dtestng.version`.
-- Package publishes the artifacts to a temporary feed, then builds Maven and Gradle projects against exactly those files, on the oldest and the latest JUnit and TestNG.
+- Package publishes the artifacts to a temporary feed, then builds Maven and Gradle projects against exactly those files. The oldest and the latest JUnit and TestNG are separate matrix entries, so they run at once.
 - No Danger checks are configured.
 - Test reports JaCoCo coverage to Coveralls, with one parallel report per matrix entry.
 

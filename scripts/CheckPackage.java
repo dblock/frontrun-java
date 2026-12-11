@@ -202,7 +202,10 @@ public class CheckPackage {
         </project>
         """
             .formatted(feed.toUri(), junit, mavenDependencies(testng)));
-    List<String> command = List.of("mvn", "-B", "-U", "-Dmaven.repo.local=" + repository, "test");
+    // The consumer is outside this repository, so it does not read .mvn/maven.config by itself.
+    List<String> command = new ArrayList<>(List.of("mvn", "-B", "-U", "-Dmaven.repo.local=" + repository));
+    command.addAll(Files.readAllLines(Path.of(".mvn/maven.config")));
+    command.add("test");
     if (testng != null) {
       checkTool("Maven with TestNG", project, project.resolve("target/frontrun"), command, Map.of(), isPrint(), withoutPrint(), true);
       return;

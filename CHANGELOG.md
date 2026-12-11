@@ -14,4 +14,5 @@
 - [#13](https://github.com/dblock/frontrun-java/pull/13): Add benchmarks of each phase and of a whole run - [@dblock](https://github.com/dblock).
 - [#14](https://github.com/dblock/frontrun-java/pull/14): Replace the npm documentation lint with Spotless Markdown formatting - [@dblock](https://github.com/dblock).
 - [#15](https://github.com/dblock/frontrun-java/pull/15): Speed up runs by running Git commands at once, and by recording, ordering, and saving faster - [@dblock](https://github.com/dblock).
+- [#16](https://github.com/dblock/frontrun-java/pull/16): Retry Maven Central rate limits and run the package checks at once - [@dblock](https://github.com/dblock).
 - Your contribution here.

@@ -21,7 +21,7 @@ import java.util.zip.ZipFile;
 public class CheckPackage {
   private static final String JUNIT = System.getProperty("junit", "6.1.3");
   private static final String TESTNG = System.getProperty("testng", "7.12.0");
-  private static final String VERSION = "0.1.0-SNAPSHOT";
+  private static final String VERSION = projectVersion();
 
   private static final String SHOP =
       """
@@ -87,6 +87,21 @@ public class CheckPackage {
         + print.replace("private static void", "static void")
         + body.replace("@@", visibility.isEmpty() ? "" : "public ").replace("print", "print")
         + "}\n";
+  }
+
+  /** Reads the version of the repository from its root pom, so a release is checked as itself. */
+  private static String projectVersion() {
+    try {
+      java.util.regex.Matcher matcher =
+          java.util.regex.Pattern.compile("<artifactId>frontrun-parent</artifactId>\\s*<version>([^<]+)</version>")
+              .matcher(Files.readString(Path.of("pom.xml")));
+      if (!matcher.find()) {
+        throw new IllegalStateException("The root pom has no version.");
+      }
+      return matcher.group(1);
+    } catch (IOException e) {
+      throw new IllegalStateException("The root pom cannot be read.", e);
+    }
   }
 
   public static void main(String[] arguments) throws Exception {

@@ -19,5 +19,6 @@ Read [Contributing](CONTRIBUTING.md) for setup, commands, tests, and PR rules, a
 ## Safety
 
 - Do not drop runtimes, operating systems, coverage, or package checks from CI to save time.
-- Do not merge, publish, create release tags, or change repository protections without authorization. See [Releasing](RELEASING.md).
+- Do not merge, publish, dispatch the Release workflow, create release tags, set up the `release` environment or its secrets, or change repository protections without authorization. The workflow, not a person, pushes release commits and tags directly to `master`. See [Releasing](RELEASING.md).
+- Keep `scripts/Release.java` and `java scripts/Release.java check` working when you change the poms, the changelog heading format, or the README install snippets, because a release edits them.
 - Never force-push `master`. Preserve unrelated changes, and never discard work to clean up.

@@ -29,7 +29,11 @@ final class Plan {
   }
 
   int tier(TestRef test) {
-    boolean covers = impact != null && (impact.full() || impact.tests().contains(test.key()));
+    boolean covers =
+        impact != null
+            && (impact.full()
+                || impact.tests().contains(test.key())
+                || !impact.known().contains(test.key()));
     boolean failed = history.failedRecently(test.key(), recent);
     if (covers && failed) {
       return 1;

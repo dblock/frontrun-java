@@ -33,6 +33,7 @@
 
   <modules>
     <module>frontrun-core</module>
+    <module>frontrun-junit-jupiter</module>
   </modules>
 
   <properties>

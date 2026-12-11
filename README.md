@@ -6,11 +6,33 @@ Run the Java tests most likely to fail first, based on the code you changed and 
 
 ## Installation
 
-Frontrun is not implemented yet, and nothing is published. It will support test projects on Java 17 and newer with JUnit Jupiter, JUnit 4, and TestNG, under Maven and Gradle.
+Nothing is published yet. Frontrun supports test projects on Java 17 and newer, with Maven or Gradle, Git, and JUnit Jupiter 5.8 or newer, including JUnit 6. JUnit 4 and TestNG are planned. Add the adapter as a test dependency.
+
+```xml
+<dependency>
+  <groupId>org.dblock</groupId>
+  <artifactId>frontrun-junit-jupiter</artifactId>
+  <version>0.1.0</version>
+  <scope>test</scope>
+</dependency>
+```
+
+```groovy
+testImplementation 'org.dblock:frontrun-junit-jupiter:0.1.0'
+```
 
 ## Usage
 
-Usage is not implemented yet. See [Design](DESIGN.md) for the planned behavior.
+Keep running your tests as before. Frontrun records what each test runs during a full passing run on a clean working tree, and orders the next runs so that the tests that cover your changes, and the tests that failed last time, run first.
+
+To run only those tests, set `FRONTRUN_ONLY`.
+
+```text
+$ FRONTRUN_ONLY=affected mvn test
+frontrun: Running 2 of 4 tests.
+```
+
+Frontrun loads an agent into the test JVM. JDK 21 and newer print a warning about that, which `-XX:+EnableDynamicAgentLoading` hides. Cache `target/frontrun`, or `build/frontrun` with Gradle, between CI runs. See [Design](DESIGN.md) for the rules.
 
 ## Contributing
 

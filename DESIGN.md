@@ -78,6 +78,17 @@ A test failed recently when it failed in any of its last N recorded runs, where 
 
 A framework adapter talks to one `Session`. `start` reads `frontrun.json` and the data folder, diffs the baseline commit, and installs the agent. `arrange` orders and selects the discovered tests. `begin` and `finish` bracket each test, and `finish(complete)` saves the history, and the map and baseline only when the run was complete, passed, started and ended on the same `HEAD`, and left the working tree clean apart from the data folder. A session never breaks the user's run. Anything it cannot read becomes one warning on standard error, and the framework's order stays. A baseline commit missing from a shallow clone is fetched with `git fetch --depth=1 origin <sha>`.
 
+## JUnit Jupiter
+
+`frontrun-junit-jupiter` registers three JUnit Platform extension points through `META-INF/services`, so adding the dependency is the whole setup. It is compiled against JUnit 5.8.2, the first version with `ClassOrderer` and `LauncherSessionListener`, and tested on 5.8.2 and on the latest release.
+
+- `FrontrunSessionListener` starts the session when the launcher session opens, before discovery, which installs the agent early, and finishes it when the session closes. It sets `junit.jupiter.testclass.order.default` and `junit.jupiter.testmethod.order.default` to the Frontrun orderers, unless a system property or `junit-platform.properties` already sets them. `@TestClassOrder` and `@TestMethodOrder` still win.
+- `FrontrunClassOrderer` and `FrontrunMethodOrderer` sort by rank, which is the tier and then the recorded duration. A class ranks as its best test, counting its `@Nested` classes.
+- `FrontrunFilter` is a post-discovery filter that leaves out the tests `FRONTRUN_ONLY` does not select. Runners that discover again for each class see tests more than once, so the summary counts distinct tests and prints once.
+- `FrontrunExecutionListener` records each test. A test is a method named `Class#method(parameterTypes)`, so the invocations of a parameterized test merge into one. Code that runs during a class container, such as `@BeforeAll`, counts toward every test of the class that ran.
+
+A run is complete when `FRONTRUN_ONLY` is not set and the `test` system property, which the Surefire `-Dtest` option sets, is not. The Gradle `--tests` option cannot be seen, so such a run saves a smaller map. A test the map has no data for counts as affected, so a smaller map never causes a test to be skipped.
+
 ## Continuous Integration
 
 Teams cache the data directory with the GitHub Actions cache, keyed by branch with a fallback to the default branch's last passing build.

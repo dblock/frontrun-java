@@ -300,4 +300,74 @@ class SessionTest {
     Session session = Session.start(clone, new Settings(null, "affected", true), out);
     assertEquals(List.of(B), session.arrange(ALL));
   }
+
+  @Test
+  void aSessionThatIsNotEnabledDoesNothing() throws IOException {
+    Session session = Session.start(root, new Settings(null, "likely", true, false), out);
+    assertFalse(session.isEnabled());
+    assertEquals(ALL, session.arrange(ALL));
+    session.begin(A).finish(false);
+    session.beginGroup().finish(ALL);
+    session.finish(true);
+    assertEquals("", log());
+    assertFalse(Files.exists(root.resolve("target")));
+  }
+
+  @Test
+  void aFailureOutsideATestKeepsTheMapFromBeingReplaced() {
+    Session session = start(null);
+    run(session, A, false, 5);
+    session.markFailed();
+    session.finish(true);
+    assertFalse(Files.exists(root.resolve("target/frontrun/coverage.json.gz")));
+  }
+
+  @Test
+  void sharedSetupCountsTowardEveryTestOfTheGroupThatRan() throws IOException {
+    Session session = start(null);
+    Session.Group group = session.beginGroup();
+    Probes.hit(shop, 9);
+    run(session, A, false, 5);
+    run(session, B, false);
+    run(session, C, false);
+    group.finish(List.of(A, B));
+    session.finish(true);
+    changeLineOfB();
+    List<TestRef> selected = start("affected").arrange(ALL);
+    assertEquals(Set.of(A, B), Set.copyOf(selected));
+    assertEquals(2, selected.size());
+  }
+
+  @Test
+  void aTestWithNoDataCountsAsAffected() throws IOException {
+    recordFullRun();
+    changeLineOfB();
+    TestRef added = new TestRef("ShopTest#new", "shop.ShopTest");
+    Session session = start("affected");
+    assertEquals(List.of(B, added), session.arrange(List.of(A, B, C, added)));
+    assertTrue(session.isSelected(added));
+    assertFalse(session.isSelected(A));
+  }
+
+  @Test
+  void ranksATestByItsTierAndAGroupByItsBestTest() throws IOException {
+    recordFullRun();
+    changeLineOfB();
+    Session session = start(null);
+    assertTrue(session.rank(B) < session.rank(A));
+    assertEquals(session.rank(B), session.rank(List.of(A, B)));
+    assertEquals(Long.MAX_VALUE, session.rank(List.<TestRef>of()));
+    session.report(1, 3);
+    assertTrue(log().isEmpty());
+  }
+
+  @Test
+  void sameKeyRunsMergeTheirLinesAndFailures() throws IOException {
+    Session session = start(null);
+    run(session, A, false, 5);
+    run(session, A, true, 9);
+    session.finish(true);
+    assertFalse(Files.exists(root.resolve("target/frontrun/coverage.json.gz")));
+    assertTrue(Files.readString(root.resolve("target/frontrun/history.json")).contains("true"));
+  }
 }

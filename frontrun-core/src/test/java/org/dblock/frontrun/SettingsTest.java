@@ -9,7 +9,9 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 class SettingsTest {
-  private static final String[] PROPERTIES = {"frontrun.dir", "frontrun.only", "frontrun.record"};
+  private static final String[] PROPERTIES = {
+    "frontrun.dir", "frontrun.only", "frontrun.record", "frontrun.enabled"
+  };
 
   @AfterEach
   void clear() {
@@ -23,10 +25,12 @@ class SettingsTest {
     System.setProperty("frontrun.dir", " out/frontrun ");
     System.setProperty("frontrun.only", "affected");
     System.setProperty("frontrun.record", "0");
+    System.setProperty("frontrun.enabled", "0");
     Settings settings = Settings.fromEnvironment();
     assertEquals("out/frontrun", settings.dir());
     assertEquals("affected", settings.only());
     assertFalse(settings.record());
+    assertFalse(settings.enabled());
   }
 
   @Test
@@ -34,6 +38,7 @@ class SettingsTest {
     System.setProperty("frontrun.only", " ");
     Settings settings = Settings.fromEnvironment();
     assertTrue(settings.record());
+    assertTrue(settings.enabled());
     if (System.getenv("FRONTRUN_ONLY") == null) {
       assertNull(settings.only());
     }

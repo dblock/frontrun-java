@@ -16,4 +16,5 @@
 - [#15](https://github.com/dblock/frontrun-java/pull/15): Speed up runs by running Git commands at once, and by recording, ordering, and saving faster - [@dblock](https://github.com/dblock).
 - [#16](https://github.com/dblock/frontrun-java/pull/16): Retry Maven Central rate limits and run the package checks at once - [@dblock](https://github.com/dblock).
 - [#18](https://github.com/dblock/frontrun-java/pull/18): Rewrite the README for a first use and add configuration, frameworks, continuous integration, and limitations pages - [@dblock](https://github.com/dblock).
+- [#20](https://github.com/dblock/frontrun-java/pull/20): Fix classes with loops and branches that the JVM rejected after instrumentation - [@dblock](https://github.com/dblock).
 - Your contribution here.

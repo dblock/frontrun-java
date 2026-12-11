@@ -1,3 +1,5 @@
+<img src="assets/logo.svg" alt="Frontrun for Java logo: a coffee cup with a red and a green chevron rising from it like steam" width="107">
+
 # Frontrun for Java
 
 [![Test](https://github.com/dblock/frontrun-java/actions/workflows/test.yml/badge.svg)](https://github.com/dblock/frontrun-java/actions/workflows/test.yml) [![Lint](https://github.com/dblock/frontrun-java/actions/workflows/lint.yml/badge.svg)](https://github.com/dblock/frontrun-java/actions/workflows/lint.yml) [![Package](https://github.com/dblock/frontrun-java/actions/workflows/package.yml/badge.svg)](https://github.com/dblock/frontrun-java/actions/workflows/package.yml) [![Coverage Status](https://coveralls.io/repos/github/dblock/frontrun-java/badge.svg?branch=master)](https://coveralls.io/github/dblock/frontrun-java?branch=master)

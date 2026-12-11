@@ -9,4 +9,5 @@
 - [#7](https://github.com/dblock/frontrun-java/pull/7): Add the TestNG adapter - [@dblock](https://github.com/dblock).
 - [#8](https://github.com/dblock/frontrun-java/pull/8): Support JUnit 4 tests run by the Vintage engine - [@dblock](https://github.com/dblock).
 - [#9](https://github.com/dblock/frontrun-java/pull/9): Add release automation for Maven Central - [@dblock](https://github.com/dblock).
+- [#10](https://github.com/dblock/frontrun-java/pull/10): Add the logo - [@dblock](https://github.com/dblock).
 - Your contribution here.

@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+env:
+  MAVEN_ARGS: -s ${{ github.workspace }}/.github/maven-settings.xml
+  CHECK_PACKAGE_GRADLE_INIT: ${{ github.workspace }}/.github/gradle-mirror.init.gradle
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}

@@ -1,0 +1,8 @@
+// Makes every Gradle build download from Google's mirror of Maven Central instead of Maven Central itself.
+allprojects {
+  repositories.configureEach { repository ->
+    if (repository instanceof MavenArtifactRepository && repository.url.toString().startsWith('https://repo.maven.apache.org/maven2')) {
+      repository.url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+    }
+  }
+}

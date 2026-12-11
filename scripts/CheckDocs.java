@@ -25,12 +25,23 @@ import org.xml.sax.InputSource;
  * </ul>
  */
 public class CheckDocs {
-  private static final List<String> DOCUMENTS =
-      List.of("README.md", "DESIGN.md", "CONTRIBUTING.md", "AGENTS.md", "RELEASING.md");
+  private static final List<String> DOCUMENTS = documents();
   private static final Pattern FENCE = Pattern.compile("(?ms)^```(\\w*)\\n(.*?)^```$");
   private static final Pattern SCRIPT = Pattern.compile("java scripts/(\\w+\\.java)");
   private static final Pattern SETTING =
       Pattern.compile("FRONTRUN_[A-Z]+|frontrun\\.(?:dir|only|record|enabled|json)\\b");
+
+  private static List<String> documents() {
+    List<String> documents =
+        new ArrayList<>(
+            List.of("README.md", "DESIGN.md", "CONTRIBUTING.md", "AGENTS.md", "RELEASING.md"));
+    try (Stream<Path> pages = Files.list(Path.of("docs"))) {
+      pages.map(Path::toString).filter(page -> page.endsWith(".md")).sorted().forEach(documents::add);
+    } catch (java.io.IOException e) {
+      throw new java.io.UncheckedIOException(e);
+    }
+    return documents;
+  }
 
   public static void main(String[] arguments) throws Exception {
     List<String> problems = new ArrayList<>();

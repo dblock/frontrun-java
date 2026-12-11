@@ -4,11 +4,11 @@
 
 [![Test](https://github.com/dblock/frontrun-java/actions/workflows/test.yml/badge.svg)](https://github.com/dblock/frontrun-java/actions/workflows/test.yml) [![Lint](https://github.com/dblock/frontrun-java/actions/workflows/lint.yml/badge.svg)](https://github.com/dblock/frontrun-java/actions/workflows/lint.yml) [![Package](https://github.com/dblock/frontrun-java/actions/workflows/package.yml/badge.svg)](https://github.com/dblock/frontrun-java/actions/workflows/package.yml) [![Coverage Status](https://coveralls.io/repos/github/dblock/frontrun-java/badge.svg?branch=master)](https://coveralls.io/github/dblock/frontrun-java?branch=master)
 
-Run the Java tests most likely to fail first, based on the code you changed and the tests that failed last time. For Ruby, see [frontrun-rb](https://github.com/dblock/frontrun-rb), for JavaScript, [frontrun-js](https://github.com/dblock/frontrun-js), and for .NET, [frontrun-dotnet](https://github.com/dblock/frontrun-dotnet).
+Run the Java tests most likely to fail first. Frontrun records which lines each test runs, then runs the tests that cover your change, and the tests that failed last time, before the rest, so a broken change fails in seconds instead of at the end of the suite. It works inside your own Maven or Gradle test run, with no extra step and no JVM arguments. For Ruby, see [frontrun-rb](https://github.com/dblock/frontrun-rb), for JavaScript, [frontrun-js](https://github.com/dblock/frontrun-js), and for .NET, [frontrun-dotnet](https://github.com/dblock/frontrun-dotnet).
 
 ## Installation
 
-Nothing is published yet. Frontrun supports test projects on Java 17 and newer, with Maven or Gradle, Git, and JUnit Jupiter 5.8 or newer (including JUnit 6) or TestNG 7.5.1 or newer. JUnit 4 tests run through the JUnit Vintage engine are supported too, see below. Add the adapter for your framework as a test dependency.
+Frontrun needs Java 17 or newer, Git, Maven or Gradle, and JUnit Jupiter 5.8.2 or newer, including JUnit 6, or TestNG 7.5.1 or newer. Add the adapter for your framework as a test dependency.
 
 ```xml
 <dependency>
@@ -23,22 +23,27 @@ Nothing is published yet. Frontrun supports test projects on Java 17 and newer, 
 testImplementation 'org.dblock:frontrun-junit-jupiter:0.1.0'
 ```
 
-For TestNG, use `org.dblock:frontrun-testng` in the same way.
-
-For JUnit 4, run the tests on the JUnit Platform with `org.junit.vintage:junit-vintage-engine` and add `frontrun-junit-jupiter`. Frontrun records and selects JUnit 4 tests, so `FRONTRUN_ONLY` works, but it cannot reorder them, because the Platform has no hook to order the tests of an engine. A native JUnit 4 adapter would need a listener configured in the build, since JUnit 4 has no service loader.
+For TestNG, use `org.dblock:frontrun-testng` in the same way. JUnit 4 tests work through the JUnit Vintage engine, see [Frameworks](docs/frameworks.md).
 
 ## Usage
 
-Keep running your tests as before. Frontrun records what each test runs during a full passing run on a clean working tree, and orders the next runs so that the tests that cover your changes, and the tests that failed last time, run first.
-
-To run only those tests, set `FRONTRUN_ONLY`.
+1. Add the dependency, and commit the change. Frontrun records only from a clean working tree.
+2. Run your tests as you always do, for example `mvn test`. Nothing is printed. When every test passes, Frontrun saves what each test ran in `target/frontrun`, or `build/frontrun` with Gradle.
+3. Change some code, and run only the tests that cover it.
 
 ```text
 $ FRONTRUN_ONLY=affected mvn test
 frontrun: Running 2 of 4 tests.
 ```
 
-Frontrun loads an agent into the test JVM. JDK 21 and newer print a warning about that, which `-XX:+EnableDynamicAgentLoading` hides. Cache `target/frontrun`, or `build/frontrun` with Gradle, between CI runs. See [Design](DESIGN.md) for the rules.
+Without `FRONTRUN_ONLY`, all the tests run, with the likely failures first. Frontrun never fails a run by itself, and when it cannot tell what a change affects, it runs every test and says why.
+
+## Documentation
+
+- [Configuration](docs/configuration.md): the settings, the `frontrun.json` file, and how a change maps to tests.
+- [Frameworks](docs/frameworks.md): JUnit Jupiter, TestNG, and JUnit 4.
+- [Continuous Integration](docs/continuous-integration.md): keeping the data between runs on GitHub Actions.
+- [Limitations](docs/limitations.md): what Frontrun cannot see.
 
 ## Contributing
 

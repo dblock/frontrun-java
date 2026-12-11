@@ -1,6 +1,6 @@
 # Design
 
-Frontrun will order and select tests inside a project's own JUnit Jupiter, JUnit 4, or TestNG run, so the tests most likely to fail run first. It is not a test runner, a remote service, or a test sharding tool. It ports the design of [frontrun-rb](https://github.com/dblock/frontrun-rb), [frontrun-js](https://github.com/dblock/frontrun-js), and [frontrun-dotnet](https://github.com/dblock/frontrun-dotnet). This document records the agreed design. Nothing below is implemented yet.
+Frontrun orders and selects tests inside a project's own JUnit Jupiter, JUnit 4, or TestNG run, so the tests most likely to fail run first. It is not a test runner, a remote service, or a test sharding tool. It ports the design of [frontrun-rb](https://github.com/dblock/frontrun-rb), [frontrun-js](https://github.com/dblock/frontrun-js), and [frontrun-dotnet](https://github.com/dblock/frontrun-dotnet). This document records the current design and why. Settings, messages, and limitations for users are in [README](README.md) and [docs](docs/configuration.md).
 
 ## Goals
 
@@ -24,9 +24,9 @@ No open source Java tool was found that orders tests inside the runner by change
 Adding one test dependency is the whole setup. Each adapter registers itself through `META-INF/services`.
 
 - `org.dblock:frontrun-core` holds the framework-neutral runtime, the probe agent, the changed-line mapping, and the ordering.
-- `org.dblock:frontrun-junit-jupiter`, `org.dblock:frontrun-junit4`, and `org.dblock:frontrun-testng` each depend on the core and on their framework.
+- `org.dblock:frontrun-junit-jupiter` and `org.dblock:frontrun-testng` each depend on the core and on their framework. JUnit 4 has no module of its own, see below.
 
-Test projects need Java 17 or newer. The library compiles with `--release 17`. Supported framework version ranges are fixed when each adapter is implemented, from the APIs it uses.
+Test projects need Java 17 or newer. The library compiles with `--release 17`.
 
 ## Recording
 
@@ -127,4 +127,4 @@ Parsing the coverage map is left alone, at about 4 ms per 1,000 tests. The remai
 
 ## Continuous Integration
 
-Teams cache the data directory with the GitHub Actions cache, keyed by branch with a fallback to the default branch's last passing build.
+The workflows and their conventions are in [Contributing](CONTRIBUTING.md). Teams that use Frontrun cache the data folder between runs, see [Continuous Integration](docs/continuous-integration.md).

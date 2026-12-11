@@ -1,6 +1,6 @@
 # Working on Frontrun for Java
 
-Read [Contributing](CONTRIBUTING.md) for setup, commands, tests, and PR rules, and [Design](DESIGN.md) for the design. Frontrun will order and select tests inside a project's own JUnit Jupiter, JUnit 4, or TestNG run. It is not a test runner, a remote service, or a test sharding tool.
+Read [Contributing](CONTRIBUTING.md) for setup, commands, tests, and PR rules, and [Design](DESIGN.md) for the design. Frontrun orders and selects tests inside a project's own JUnit Jupiter, JUnit 4, or TestNG run. It is not a test runner, a remote service, or a test sharding tool.
 
 ## Rules to Keep
 
@@ -15,6 +15,7 @@ Read [Contributing](CONTRIBUTING.md) for setup, commands, tests, and PR rules, a
 - Test behavior with real Maven and Gradle runs in subprocesses, not mocks alone. Aim for close to full line and branch coverage, and report gaps with reasons.
 - Adapters register through `META-INF/services` and call only the core's public `Session`. A test is named `Class#method(parameterTypes)` the same way in the orderers, the filter, and the listener.
 - Keep documented examples and settings true: `java scripts/CheckDocs.java`, part of `java scripts/Lint.java`, fails when a document names a script, module, version, or setting that does not exist. Add a setting to the source before documenting it.
+- User documentation lives in `README.md`, which stays to installation and a first use, and in one page per topic in `docs/`: configuration, frameworks, continuous integration, and limitations. Link a new page from the README's Documentation section, and keep DESIGN to design and rationale.
 - Validate with `mvn verify` and `java scripts/Lint.java` before every push, and with `java scripts/CheckPackage.java` when packaging or an adapter changes.
 
 ## Safety

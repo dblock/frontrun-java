@@ -50,4 +50,4 @@ Tests live in `src/test/java` of each module. The JUnit adapter's tests drive a 
 - After a merge, fetch with pruning, switch off the merged branch, and delete it and its clean worktree.
 - Update documentation and the [Changelog](CHANGELOG.md) for features, improvements, and fixes. Entries look like `- [#123](https://github.com/dblock/frontrun-java/pull/123): Description - [@author](https://github.com/author).`
 - Disclose in AI-authored PR descriptions and comments that the author is an AI acting on behalf of `@dblock`, and add a `Co-Authored-By` trailer to AI-assisted commits.
-- See [Releasing](RELEASING.md) for releases, which need explicit authorization.
+- See [Releasing](RELEASING.md) for releases, which need explicit authorization. `java scripts/Release.java check` and `mvn -Prelease verify -Dgpg.skip` validate release changes locally.

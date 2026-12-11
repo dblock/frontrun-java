@@ -3,6 +3,7 @@ JUnit
 Jupiter
 TestNG
 Kotlin
+GPG
 Groovy
 ASM
 JaCoCo

@@ -31,3 +31,5 @@ jobs:
         run: java scripts/CheckPackage.java 6.1.3 7.12.0
       - name: Check Packages With the Oldest JUnit and TestNG
         run: java scripts/CheckPackage.java 5.8.2 7.5.1
+      - name: Check the Release Script
+        run: java scripts/Release.java check

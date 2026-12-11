@@ -195,10 +195,8 @@ public class CheckPackage {
     checkTool("Maven with the Vintage engine", project, project.resolve("target/frontrun"), mavenCommand(repository), Map.of(), line -> line.contains("Running shop."), line -> line.replaceAll(".*Running shop\\.", ""), false, false);
   }
 
-  private static List<String> mavenCommand(Path repository) throws IOException {
-    // The consumer is outside this repository, so it does not read .mvn/maven.config by itself.
+  private static List<String> mavenCommand(Path repository) {
     List<String> command = new ArrayList<>(List.of("mvn", "-B", "-U", "-Dmaven.repo.local=" + repository));
-    command.addAll(Files.readAllLines(Path.of(".mvn/maven.config")));
     command.add("test");
     return command;
   }
@@ -254,7 +252,13 @@ public class CheckPackage {
         }
         """
             .formatted(feed.toUri(), junit, gradleDependencies(testng), testng == null ? "useJUnitPlatform()" : "useTestNG()"));
-    List<String> command = List.of("gradle", "--no-daemon", "--refresh-dependencies", "--console=plain", "test");
+    List<String> command = new ArrayList<>(List.of("gradle", "--no-daemon", "--refresh-dependencies", "--console=plain"));
+    // An init script can make the build download from a mirror of Maven Central. An empty value counts as unset.
+    String init = System.getenv("CHECK_PACKAGE_GRADLE_INIT");
+    if (init != null && !init.isEmpty()) {
+      command.addAll(List.of("-I", init));
+    }
+    command.add("test");
     Map<String, String> environment = Map.of("GRADLE_USER_HOME", home.toString());
     if (testng != null) {
       checkTool("Gradle with TestNG", project, project.resolve("build/frontrun"), command, environment, isPrint(), withoutPrint(), true, true);

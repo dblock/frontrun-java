@@ -112,8 +112,6 @@ public class CheckDemos {
   /** Runs the demo's tests with Maven and reads what its listener and Frontrun print. */
   private static Run test(String name, Path directory, Path repository, String readme, Map<String, String> environment) throws Exception {
     List<String> command = new ArrayList<>(List.of("mvn", "-B", "-Dmaven.repo.local=" + repository));
-    // The copy is outside this repository, so it does not read .mvn/maven.config by itself.
-    command.addAll(Files.readAllLines(Path.of(".mvn/maven.config")));
     command.add("test");
     List<String> passed = new ArrayList<>();
     List<String> failed = new ArrayList<>();

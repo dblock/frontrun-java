@@ -84,8 +84,11 @@ public final class Session {
       return disabled(out, settings);
     }
     try {
-      Path root = Path.of(Git.run(projectDir, "rev-parse", "--show-toplevel").strip());
-      String head = Git.run(root, "rev-parse", "HEAD").strip();
+      // One command prints both, on two lines.
+      String[] repository =
+          Git.run(projectDir, "rev-parse", "--show-toplevel", "HEAD").split("\\R");
+      Path root = Path.of(repository[0].strip());
+      String head = repository[1].strip();
       Config config = Config.load(root, message -> warn(out, message));
       Store store = new Store(Store.directory(projectDir, settings.dir()));
       History history = loadHistory(store, out);

@@ -13,4 +13,5 @@
 - [#11](https://github.com/dblock/frontrun-java/pull/11): Check documentation examples and settings against the code - [@dblock](https://github.com/dblock).
 - [#13](https://github.com/dblock/frontrun-java/pull/13): Add benchmarks of each phase and of a whole run - [@dblock](https://github.com/dblock).
 - [#14](https://github.com/dblock/frontrun-java/pull/14): Replace the npm documentation lint with Spotless Markdown formatting - [@dblock](https://github.com/dblock).
+- [#15](https://github.com/dblock/frontrun-java/pull/15): Speed up runs by running Git commands at once, and by recording, ordering, and saving faster - [@dblock](https://github.com/dblock).
 - Your contribution here.

@@ -1,5 +1,6 @@
 package org.dblock.frontrun;
 
+import java.util.Arrays;
 import java.util.Map;
 import java.util.Set;
 import java.util.SortedSet;
@@ -27,10 +28,21 @@ public final class Recorder {
     /** Ends the scope and returns the lines it ran, by source path. */
     public Map<String, SortedSet<Integer>> end() {
       close();
+      // Sorted, the hits of one class are together and in line order, so the source path of a class
+      // is looked up once, not once per hit.
+      long[] sorted = hits.stream().mapToLong(Long::longValue).toArray();
+      Arrays.sort(sorted);
       Map<String, SortedSet<Integer>> lines = new TreeMap<>();
-      for (long hit : hits) {
-        ClassRegistry.Entry entry = ClassRegistry.entry((int) (hit >>> 32));
-        lines.computeIfAbsent(entry.sourcePath(), k -> new TreeSet<>()).add((int) hit);
+      int classId = -1;
+      SortedSet<Integer> classLines = null;
+      for (long hit : sorted) {
+        int id = (int) (hit >>> 32);
+        if (classLines == null || id != classId) {
+          classId = id;
+          classLines =
+              lines.computeIfAbsent(ClassRegistry.entry(id).sourcePath(), k -> new TreeSet<>());
+        }
+        classLines.add((int) hit);
       }
       return lines;
     }

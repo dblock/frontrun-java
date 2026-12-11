@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.BitSet;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +14,9 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -84,29 +88,65 @@ public final class Changes {
       Pattern.compile("^@@ -(\\d+)(?:,(\\d+))? \\+(\\d+)(?:,(\\d+))? @@");
   private static final Pattern TEST_PATH = Pattern.compile("(^|/)src/test/");
 
+  /** How many git commands run at once. */
+  private static final int GIT_PROCESSES = 8;
+
   private Changes() {}
 
   /** Compares the working tree of a project with a baseline commit. */
   public static Result analyze(Path root, String baseline, Rules rules) throws IOException {
+    ExecutorService git =
+        Executors.newFixedThreadPool(
+            GIT_PROCESSES,
+            task -> {
+              Thread thread = new Thread(task, "frontrun-git");
+              thread.setDaemon(true);
+              return thread;
+            });
+    try {
+      return analyze(git, root, baseline, rules);
+    } finally {
+      git.shutdownNow();
+    }
+  }
+
+  private static Result analyze(ExecutorService git, Path root, String baseline, Rules rules)
+      throws IOException {
+    // The three commands that read the changes do not depend on each other.
+    CompletableFuture<String> names =
+        Git.start(git, root, "diff", "--name-status", "-z", "--no-renames", baseline);
+    CompletableFuture<String> patch =
+        Git.start(
+            git, root, "diff", "--no-ext-diff", "--no-renames", "--no-color", "-U0", baseline);
+    CompletableFuture<String> untracked =
+        Git.start(git, root, "ls-files", "--others", "--exclude-standard", "-z");
     List<Entry> entries = new ArrayList<>();
-    String[] status =
-        Git.run(root, "diff", "--name-status", "-z", "--no-renames", baseline).split("\0");
+    String[] status = Git.await(names).split("\0");
     for (int i = 0; i + 1 < status.length; i += 2) {
       entries.add(new Entry(kindOf(status[i]), status[i + 1]));
     }
-    String diff =
-        Git.run(root, "diff", "--no-ext-diff", "--no-renames", "--no-color", "-U0", baseline);
-    List<List<Hunk>> hunks = hunks(diff);
+    List<List<Hunk>> hunks = hunks(Git.await(patch));
     if (hunks.size() != entries.size()) {
       return full("The diff could not be read.");
     }
     List<Hunk> none = List.of();
     List<List<Hunk>> all = new ArrayList<>(hunks);
-    for (String path :
-        Git.run(root, "ls-files", "--others", "--exclude-standard", "-z").split("\0")) {
+    for (String path : Git.await(untracked).split("\0")) {
       if (!path.isEmpty()) {
         entries.add(new Entry(Kind.ADDED, path));
         all.add(none);
+      }
+    }
+
+    // The old content of every file that the loop below reads comes from its own process.
+    Map<String, CompletableFuture<String>> olds = new HashMap<>();
+    for (Entry entry : entries) {
+      String path = entry.path();
+      if (entry.kind() != Kind.ADDED
+          && (path.endsWith(".java") || path.endsWith(".kt"))
+          && !matchesAny(rules.ignore(), path)
+          && !matchesAny(rules.fullRun(), path)) {
+        olds.put(path, Git.start(git, root, "show", baseline + ":" + path));
       }
     }
 
@@ -133,10 +173,9 @@ public final class Changes {
           }
           changedTests.add(path);
         }
-        case DELETED ->
-            addCodeLines(lines, path, Git.run(root, "show", baseline + ":" + path), nested);
+        case DELETED -> addCodeLines(lines, path, Git.await(olds.get(path)), nested);
         case MODIFIED -> {
-          String old = Git.run(root, "show", baseline + ":" + path);
+          String old = Git.await(olds.get(path));
           String current =
               new String(Files.readAllBytes(root.resolve(path)), StandardCharsets.UTF_8);
           if (modified(lines, path, old, current, all.get(i), nested) && test) {

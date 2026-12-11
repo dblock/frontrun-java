@@ -2,6 +2,7 @@ package org.dblock.frontrun;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
+import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
@@ -20,6 +21,9 @@ import java.util.zip.GZIPOutputStream;
 /** Reads and writes Frontrun's data folder: the baseline, the coverage map, and the history. */
 final class Store {
   static final int FORMAT = 1;
+
+  /** Gson writes many small pieces, so they are gathered before they are compressed. */
+  private static final int BUFFER = 1 << 16;
 
   /** The commit the coverage map was recorded at. */
   record Baseline(int format, String commit, String recordedAt) {}
@@ -105,11 +109,13 @@ final class Store {
     Path temporary = Files.createTempFile(dir, name, ".tmp");
     try {
       try (Writer writer =
-          new OutputStreamWriter(
-              gzip
-                  ? new GZIPOutputStream(Files.newOutputStream(temporary))
-                  : Files.newOutputStream(temporary),
-              StandardCharsets.UTF_8)) {
+          new BufferedWriter(
+              new OutputStreamWriter(
+                  gzip
+                      ? new GZIPOutputStream(Files.newOutputStream(temporary), BUFFER)
+                      : Files.newOutputStream(temporary),
+                  StandardCharsets.UTF_8),
+              BUFFER)) {
         gson.toJson(value, writer);
       }
       Files.move(temporary, dir.resolve(name), StandardCopyOption.REPLACE_EXISTING);

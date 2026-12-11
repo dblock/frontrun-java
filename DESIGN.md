@@ -103,6 +103,14 @@ There is no `frontrun-junit4` module. JUnit 4 has no service loader for listener
 - The same listener records each test. A test is named `Class#method(parameterTypes)`, so the invocations of a data provider merge into one. Code that runs around a class, such as `@BeforeClass`, counts toward every test of the class that ran.
 - A run is complete when `FRONTRUN_ONLY` is not set, the `test` system property is not set, and no `<test>` includes or excludes groups. A failing configuration method keeps the map from being saved.
 
+## Demos
+
+`demos/` has one demo for each of JUnit Jupiter, TestNG, and JUnit 4 through the Vintage engine, all testing the same small shop. The shop's sources are in `demos/shop`, and each demo compiles them with its own tests through `<sourceDirectory>`, so that a demo is an ordinary Maven project and Frontrun sees the sources under its project root. Making the shop a separate module would have loaded it from a jar, which Frontrun never instruments.
+
+A demo installs the packed artifacts from `target/demo-feed`, the way `CheckPackage` does, into its own local repository, so that a stale snapshot in `~/.m2` cannot hide a new pack. Surefire does not print individual tests, so each demo has a small listener that does, loaded through `META-INF/services` the way the adapters are. The TestNG listener skips the events of the dry run that Surefire's TestNG engine makes to discover tests, which it recognizes by the `testng.mode.dryrun` property.
+
+The recordings are VHS tapes. `scripts/CheckDemos.java` runs the same steps against a copy of the demos in a new Git repository and checks the results, so the READMEs and recordings cannot drift from what Frontrun does. It checks that the demo with JUnit 4 keeps its order and the other two put the failures first, and it does not require an order among classes that rank the same, because those depend on recorded durations.
+
 ## Logo
 
 `assets/logo.svg` is the logo and its editable source. It is hand-drawn for this project, with no third-party artwork, so it carries no other license. It keeps the identity of the other Frontrun projects, a rounded tile with a red chevron for the failing test that runs first and a green chevron for the passing tests, and adds a coffee cup for Java, with the chevrons rising from it like steam. There is no render step, because GitHub shows the SVG as it is. To change it, edit the SVG and check it at 107 pixels, the README size, and at 32 pixels.

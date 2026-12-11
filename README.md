@@ -38,12 +38,15 @@ frontrun: Running 2 of 4 tests.
 
 Without `FRONTRUN_ONLY`, all the tests run, with the likely failures first. Frontrun never fails a run by itself, and when it cannot tell what a change affects, it runs every test and says why.
 
+![A recording of the JUnit Jupiter demo: a full run, a broken discount, only the likely tests, then all the tests with the failures first, and the fix](demos/jupiter/demo.gif)
+
 ## Documentation
 
 - [Configuration](docs/configuration.md): the settings, the `frontrun.json` file, and how a change maps to tests.
 - [Frameworks](docs/frameworks.md): JUnit Jupiter, TestNG, and JUnit 4.
 - [Continuous Integration](docs/continuous-integration.md): keeping the data between runs on GitHub Actions.
 - [Limitations](docs/limitations.md): what Frontrun cannot see.
+- [Demos](demos/README.md): a small shop tested with JUnit Jupiter, TestNG, and JUnit 4, with recordings.
 
 ## Contributing
 

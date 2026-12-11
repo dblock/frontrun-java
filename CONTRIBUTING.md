@@ -17,7 +17,7 @@ java scripts/Lint.java
 java scripts/CheckPackage.java
 ```
 
-Run `mvn verify` and `java scripts/Lint.java` before every push, including PR updates, and `java scripts/CheckPackage.java` when packaging or an adapter changes. `mvn verify` also writes the JaCoCo coverage report to `frontrun-core/target/site/jacoco/jacoco.xml`.
+Run `mvn verify` and `java scripts/Lint.java` before every push, including PR updates, and `java scripts/CheckPackage.java` when packaging or an adapter changes, and `java scripts/CheckDemos.java` when a change alters what the demos show. `mvn verify` also writes the JaCoCo coverage report to `frontrun-core/target/site/jacoco/jacoco.xml`.
 
 `java scripts/Lint.java` runs two checks:
 
@@ -45,6 +45,14 @@ The README covers installation and a first use. Each topic users need has one pa
 ## Tests
 
 Tests live in `src/test/java` of each module. The JUnit adapter's tests drive a real JUnit Launcher, and the TestNG adapter's tests drive a real `TestNG` run, both with the listeners loaded as a user's project loads them. `scripts/CheckPackage.java` is the check with real Maven and Gradle projects, and with a Maven project that has only JUnit 4 and the Vintage engine. Add focused behavioral tests for new or fixed behavior, including errors and edge cases. Prefer real Maven and Gradle subprocess and installed-artifact fixtures over mocks. Aim for coverage close to 100% of runtime code, inspect line and branch coverage, and report gaps rather than adding trivial assertions. Use `example.com` addresses in fixtures.
+
+## Demos
+
+`demos/` has a demo for each test framework: a small shop with ten tests. Each demo restores Frontrun from the artifacts packed into `target/demo-feed`, and its own `.m2` folder. See the [demos](demos/README.md) for the steps.
+
+`java scripts/CheckDemos.java` runs the steps in each demo's README against a copy of the demos in a new Git repository, with the packed artifacts. It checks that the likely tests are the ones that cover a broken line or are in a changed test file, that full runs put them first with JUnit Jupiter and TestNG and keep the order with JUnit 4, and that every Frontrun message is in the demo's README. The Package workflow runs it.
+
+Each demo's `demo.gif` and `demo.mp4` are recorded with [VHS](https://github.com/charmbracelet/vhs) from its `demo.tape`. When a change alters the demo output, pack Frontrun, commit the change, run `vhs demo.tape` in each demo's folder, and update the output in the demo's README. Frontrun treats uncommitted files as changes, so record from a clean tree, and commit each recording before the next. Then run `java scripts/ShrinkDemos.java` once on the new recordings, which needs `ffmpeg` and `gifsicle`, and commit the result. Running it again on shrunk files loses quality.
 
 ## Benchmarks
 

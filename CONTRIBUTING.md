@@ -8,30 +8,29 @@ Requirements:
 
 - JDK 25 or newer to build. The library targets Java 17.
 - Maven 3.9 or newer, and Gradle for the package check.
-- Node.js from `.nvmrc`, for documentation lint.
 
 Verify and prefer current stable releases when selecting or updating dependencies, tools, and GitHub Actions. Keep the supported runtime floor, Java 17, separate from development tool requirements.
 
 ```sh
-npm ci
 mvn verify
-npm run lint
+java scripts/Lint.java
 java scripts/CheckPackage.java
 ```
 
-Run `mvn verify` and `npm run lint` before every push, including PR updates, and `java scripts/CheckPackage.java` when packaging or an adapter changes. `mvn verify` also writes the JaCoCo coverage report to `frontrun-core/target/site/jacoco/jacoco.xml`.
+Run `mvn verify` and `java scripts/Lint.java` before every push, including PR updates, and `java scripts/CheckPackage.java` when packaging or an adapter changes. `mvn verify` also writes the JaCoCo coverage report to `frontrun-core/target/site/jacoco/jacoco.xml`.
 
-`npm run lint` runs three checks:
+`java scripts/Lint.java` runs two checks:
 
-- `npm run lint:code` checks Java formatting with Spotless and google-java-format. Run `mvn spotless:apply` to fix it.
-- `npm run lint:markdown` checks Markdown structure, links, title-case headings, single-line paragraphs, and US English spelling with software terms and the reviewed `.spellcheck.txt`. Fix typos rather than adding them to the vocabulary.
-- `npm run lint:docs` runs `java scripts/CheckDocs.java`, which checks that the XML examples are well-formed, that the install snippets name modules of this repository at the next or the latest released version, that every `java scripts/<name>.java` command names a script that exists, and that every `FRONTRUN_*` variable and `frontrun.*` setting the documents mention appears in the source code.
+- `mvn spotless:check` checks the formatting of the Java code with google-java-format, and of the Markdown documents with flexmark. Run `mvn spotless:apply` to fix it.
+- `java scripts/CheckDocs.java` checks that the XML examples are well-formed, that the install snippets name modules of this repository at the next or the latest released version, that every `java scripts/<name>.java` command names a script that exists, and that every `FRONTRUN_*` variable and `frontrun.*` setting the documents mention appears in the source code.
+
+Spell checking, title-case headings, one-line paragraphs, structural Markdown rules, and link checks have no Java tool yet, so nothing enforces them. Follow them anyway, and see [issue 12](https://github.com/dblock/frontrun-java/issues/12) for closing the gaps.
 
 Keep Markdown paragraphs on one source line. Use title case for Markdown headings and for YAML workflow, job, and step display names, preserving proper names, acronyms, identifiers, and expressions. YAML display names are a convention without a checker.
 
 Continuous integration has these conventions:
 
-- Test, Lint, and Package are separate GitHub Actions workflows with least-privilege permissions, Maven and npm caching, and a concurrency group that cancels superseded pull request runs.
+- Test, Lint, and Package are separate GitHub Actions workflows with least-privilege permissions, Maven caching, and a concurrency group that cancels superseded pull request runs.
 - Each matrix uses one `matrix.entry` array of explicit inline combinations, without `include` or `exclude`.
 - Test runs on Java 17, 21, and 25, on Linux, macOS, and Windows, and on the oldest and the latest JUnit with `-Djunit.version`, and on the oldest and the latest TestNG with `-Dtestng.version`.
 - Package publishes the artifacts to a temporary feed, then builds Maven and Gradle projects against exactly those files, on the oldest and the latest JUnit and TestNG.
